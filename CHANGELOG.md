@@ -1,0 +1,43 @@
+# Changelog
+
+All notable user-visible changes to this project are documented here. The
+format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+release versions follow semantic versioning where applicable.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-08-25
+
+### Added
+
+- A validated, normalized leading-order Sauter K-shell physics layer with
+  photon-frame rotations, seeded samplers, shell energetics, and an explicit
+  illustrative angular-response model.
+- Eleven 3840×2160 scientific-art stills covering 3-D probability volumes,
+  polarized and unpolarized direction globes, photoelectric interactions, a
+  transparent gas polarimeter, tracks-to-modulation, polarization phase and
+  amplitude, and the complete astronomical hero composition.
+- Nine 1920×1080 H.264 animations covering polarized and unpolarized energy
+  evolution, complementary direction-globe views, photoelectric interactions,
+  the gas-cell orbit, statistical modulation buildup, polarization angle, and
+  polarization degree.
+- Three complementary 1280×720 H.264 statistical animations showing progressive
+  track accumulation, polarization degree through amplitude, and polarization
+  angle through phase from a top-down readout-plane view, with a
+  destination-native reproducible renderer using the canonical oxygen binding
+  energy and coherent fixed-latent animation sampling.
+- A slower tracks-to-modulation progression with a three-second final hold and
+  an explicit ideal-versus-angular-blurred detector-response comparison.
+- Physics, sampling, frame, interaction, visual-contract, and histogram-overlay
+  tests.
+- A checksummed render manifest and independent publication-set verifier with
+  an enforced 11-still/12-animation roster and optional full MP4 decoding.
+- Source-checkout rendering instructions, continuous integration, contribution
+  guidance, release procedures, and GitHub issue and pull-request templates.
+- A lightweight physics wheel, a self-contained source distribution with the
+  complete visual set, and CI installation tests for both artifacts.
+- Davide Fiorina's ORCID citation metadata and scoped MIT software / CC BY 4.0
+  documentation-and-media licensing.
+- An AI-assisted production disclosure recording model roles and the local
+  execution configuration without distributing prompts or machine-local agent
+  instructions.

@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+import json
+import tomllib
+from pathlib import Path
+
+import pytest
+import yaml
+
+import scripts.render_all as render_all
+from scripts.release_inventory import (
+    ALL_NAMES,
+    ANIMATION_NAMES,
+    COMPANION_ANIMATION_NAMES,
+    CORE_ANIMATION_NAMES,
+    CORE_RENDER_NAMES,
+    STILL_NAMES,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+EXPECTED_ARTIFACTS = {
+    "figures/cross_section_02kev.png",
+    "figures/cross_section_10kev.png",
+    "figures/cross_section_80kev.png",
+    "figures/direction_globe_polarized.png",
+    "figures/direction_globe_unpolarized.png",
+    "figures/photoelectric_interaction.png",
+    "figures/gas_cell_polarimeter.png",
+    "figures/tracks_to_modulation.png",
+    "figures/polarization_angle_phase.png",
+    "figures/polarization_degree_amplitude.png",
+    "figures/hero.png",
+    "animations/energy_evolution.mp4",
+    "animations/energy_evolution_unpolarized.mp4",
+    "animations/energy_evolution_direction_globe.mp4",
+    "animations/energy_evolution_direction_globe_unpolarized.mp4",
+    "animations/photoelectric_interactions.mp4",
+    "animations/gas_cell_orbit.mp4",
+    "animations/tracks_to_modulation_animation.mp4",
+    "animations/polarization_angle_animation.mp4",
+    "animations/polarization_degree_animation.mp4",
+    "animations/tracks_accumulation.mp4",
+    "animations/polarization_degree.mp4",
+    "animations/polarization_angle.mp4",
+}
+
+
+def test_release_version_is_consistent() -> None:
+    with (ROOT / "pyproject.toml").open("rb") as stream:
+        project = tomllib.load(stream)["project"]
+    manifest = json.loads((ROOT / "render_manifest.json").read_text(encoding="utf-8"))
+    citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+    version = project["version"]
+    assert version == "1.0.0"
+    assert manifest["project_version"] == version
+    assert manifest["artifact_count"] == len(EXPECTED_ARTIFACTS)
+    assert {record["path"] for record in manifest["files"]} == EXPECTED_ARTIFACTS
+    assert citation["version"] == version
+    assert f"## [{version}]" in changelog
+
+
+def test_release_and_renderer_inventories_are_explicit() -> None:
+    assert len(STILL_NAMES) == 11
+    assert len(CORE_ANIMATION_NAMES) == 9
+    assert len(COMPANION_ANIMATION_NAMES) == 3
+    assert not set(CORE_ANIMATION_NAMES) & set(COMPANION_ANIMATION_NAMES)
+    assert ANIMATION_NAMES == CORE_ANIMATION_NAMES + COMPANION_ANIMATION_NAMES
+    assert ALL_NAMES == STILL_NAMES + ANIMATION_NAMES
+    assert CORE_RENDER_NAMES == STILL_NAMES + CORE_ANIMATION_NAMES
+    assert not set(COMPANION_ANIMATION_NAMES) & set(CORE_RENDER_NAMES)
+
+
+def test_creator_and_license_metadata_are_consistent() -> None:
+    citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "render_manifest.json").read_text(encoding="utf-8"))
+    author = citation["authors"][0]
+
+    assert author["given-names"] == "Davide"
+    assert author["family-names"] == "Fiorina"
+    assert author["orcid"] == "https://orcid.org/0000-0002-7104-257X"
+    assert author["website"] == "https://fiorotto8.github.io/"
+    assert manifest["creator"]["orcid"] == author["orcid"]
+    assert citation["license"] == "MIT"
+    assert manifest["license_scope"] == {
+        "software": "MIT",
+        "documentation_and_media": "CC-BY-4.0",
+        "details": "LICENSES/README.md",
+    }
+
+    mit = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    cc_by = (ROOT / "LICENSES/CC-BY-4.0.txt").read_text(encoding="utf-8")
+    assert "Copyright (c) 2026 Davide Fiorina" in mit
+    assert cc_by.startswith("Attribution 4.0 International\n")
+
+
+def test_manifest_writer_rejects_an_incomplete_release(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(render_all, "ROOT", tmp_path)
+    monkeypatch.setattr(render_all, "FIGURES", tmp_path / "figures")
+    monkeypatch.setattr(render_all, "ANIMATIONS", tmp_path / "animations")
+    monkeypatch.setattr(render_all, "STILL_NAMES", ("missing_master",))
+    monkeypatch.setattr(render_all, "ANIMATION_NAMES", ())
+
+    with pytest.raises(FileNotFoundError, match="incomplete release manifest"):
+        render_all.write_manifest()

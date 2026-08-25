@@ -1,0 +1,13 @@
+include CITATION.cff
+include CHANGELOG.md
+include CONTRIBUTING.md
+include CrossSectionDescription.md
+include RELEASING.md
+include render_manifest.json
+recursive-include LICENSES *.md *.txt
+recursive-include animations *.mp4
+recursive-include docs/assets *.jpg
+recursive-include figures *.png
+recursive-include scripts *.py
+recursive-include tests *.py
+recursive-include visualization *.py

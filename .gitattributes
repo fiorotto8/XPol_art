@@ -1,0 +1,24 @@
+# Normalize repository text regardless of the contributor's platform.
+* text=auto eol=lf
+
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.cff text eol=lf
+*.txt text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+LICENSE text eol=lf
+
+# Rendered artwork and animation are binary publication deliverables.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp4 binary
+
+# Keep generated visual assets out of GitHub language statistics.
+figures/** linguist-generated=true
+animations/** linguist-generated=true

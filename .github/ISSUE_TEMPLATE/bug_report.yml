@@ -1,0 +1,99 @@
+name: Bug report
+description: Report incorrect physics, rendering, installation, or release artifacts
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please provide enough detail for the result to be reproduced from a source checkout.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed private data and machine-specific secrets from logs and screenshots.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Physics or sampling
+        - Coordinate or polarization convention
+        - Still rendering
+        - Animation rendering or encoding
+        - Release manifest or artifacts
+        - Installation or continuous integration
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: revision
+    attributes:
+      label: Version or revision
+      description: Provide the release version, tag, or commit identifier.
+      placeholder: v1.0.0 or a commit hash
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS/WSL version, Python, PyVista/VTK, Pillow, FFmpeg, GPU/renderer, and display backend when relevant.
+      placeholder: |
+        OS:
+        Python:
+        PyVista / VTK:
+        Pillow:
+        FFmpeg:
+        Renderer / GPU:
+        EGL, Xvfb, WSLg, or other display path:
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Give the smallest complete command sequence and inputs that reproduce the problem.
+      placeholder: |
+        1. Install with ...
+        2. Run ...
+        3. Inspect ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the affected figure, animation timestamp, angle, energy, or manifest record when applicable.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and visual evidence
+      description: Paste concise logs and drag in screenshots or frame extracts. Do not paste sensitive information.
+
+  - type: textarea
+    id: physics_reference
+    attributes:
+      label: Physics-source context
+      description: For a physics or convention report, identify the relevant section of CrossSectionDescription.md and explain the discrepancy.

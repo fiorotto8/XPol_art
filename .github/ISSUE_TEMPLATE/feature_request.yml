@@ -1,0 +1,67 @@
+name: Feature request
+description: Propose a scientifically grounded visual, physics, or workflow improvement
+title: "[Feature] "
+labels: []
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues for a similar proposal.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Proposed area
+      options:
+        - Physics or sampling
+        - Scientific visualization
+        - Animation or camera language
+        - Detector-response explanation
+        - Rendering or release workflow
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or communication need
+      description: What scientific idea, visual relationship, or workflow limitation is currently difficult to understand or use?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: Describe the desired behavior or visual result without prescribing an implementation unless it matters.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scientific_basis
+    attributes:
+      label: Scientific basis
+      description: Identify the relevant physics, convention, reference, or CrossSectionDescription.md section. Explain any proposed approximation.
+
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Expected deliverables
+      description: List affected stills, animations, tests, APIs, or documentation.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Note other representations or workflows you considered and their tradeoffs.
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References or examples
+      description: Add links, sketches, screenshots, or papers that clarify the proposal.

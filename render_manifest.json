@@ -1,0 +1,410 @@
+{
+  "manifest_schema_version": 1,
+  "project_version": "1.0.0",
+  "generators": {
+    "cinematic_set": "scripts/render_all.py --quality production",
+    "companion_statistical_views": "scripts/render_companion_animations.py --quality production"
+  },
+  "artifact_count": 23,
+  "artifact_bytes": 114273843,
+  "creator": {
+    "name": "Davide Fiorina",
+    "orcid": "https://orcid.org/0000-0002-7104-257X",
+    "website": "https://fiorotto8.github.io/"
+  },
+  "license_scope": {
+    "software": "MIT",
+    "documentation_and_media": "CC-BY-4.0",
+    "details": "LICENSES/README.md"
+  },
+  "physics_source_of_truth": "CrossSectionDescription.md",
+  "angular_model": "normalized leading-order Sauter K-shell kernel",
+  "element_shell": "oxygen K shell",
+  "binding_energy_keV": 0.5431,
+  "surface_mapping": "r^3 proportional to normalized W=(1/sigma) d sigma/d Omega",
+  "direction_globe_mapping": "fixed radius represents direction only; color and brightness encode the frame-normalized microscopic Sauter W(theta,phi)",
+  "readout_shadow_mapping": "band width encodes the true normalized azimuth marginal integral W d(cos theta), with no detector-response attenuation",
+  "coordinate_convention": {
+    "physics_local_frame": {
+      "photon": "+z",
+      "evpa_zero": "+x",
+      "e2": "+y",
+      "photoelectric_maximum": "parallel to EVPA"
+    },
+    "visible_lab_frame": {
+      "photon": "-z, entering from the top",
+      "e1": "+x",
+      "e2": "-y",
+      "basis": "diag(1,-1,-1), a proper right-handed rotation",
+      "entrance": "+z face",
+      "readout": "-z face at the bottom"
+    }
+  },
+  "detector_response": {
+    "status": "illustrative, kept separate from microscopic Sauter emission",
+    "accumulation_mu100": 0.48,
+    "accumulation_input_polarization": 1.0,
+    "accumulation_response_note": "At 6 keV the 100%-polarized Sauter azimuth is essentially fully modulated; the declared Gaussian angular response reduces the reconstructed second harmonic to mu100=0.48. The displayed flat pedestal is a response decomposition, not an unpolarized photon population.",
+    "angle_degree_mu100": 0.52,
+    "companion_views": {
+      "copied_degree_and_angle_masters": "intrinsic Sauter statistics",
+      "copied_tracks_accumulation_master": "retains the predecessor renderer's 1.5 degree Gaussian three-dimensional direction blur before reconstructed phi",
+      "destination_native_renderer": "true microscopic initial directions; no detector blur"
+    }
+  },
+  "companion_master_provenance": {
+    "transfer": "the three 720p companion MP4s were copied without transcoding; the predecessor files were left untouched",
+    "legacy_binding_energy_keV": 0.529,
+    "legacy_tracks_reconstruction_blur_sigma_deg": 1.5,
+    "current_renderer_binding_energy_keV": 0.5431,
+    "absolute_analyzing_power_change_at_6keV": 2.9453600137e-07,
+    "note": "The legacy setting changes the displayed integrated Sauter analyzing power by less than 3e-7. The copied masters are scientifically equivalent at rendered precision; the destination-native generator uses the canonical oxygen value."
+  },
+  "animation_timing_seconds": {
+    "energy_evolution": 9.0,
+    "energy_evolution_unpolarized": 9.0,
+    "energy_evolution_direction_globe": 9.0,
+    "energy_evolution_direction_globe_unpolarized": 9.0,
+    "tracks_to_modulation": {
+      "total": 12.0,
+      "accumulation": 9.0,
+      "final_hold": 3.0
+    },
+    "tracks_accumulation": 22.0,
+    "polarization_degree": 12.8,
+    "polarization_angle": 8.0
+  },
+  "rates": "not visualized; no unevaluated absolute photoelectric-rate scaling used",
+  "validity_note": "The 2.0 keV oxygen-K frame has Te=1.4569 keV and beta about 0.075; it illustrates the dipole-limit extrapolation below the quoted beta>0.1 formal Sauter domain and is not a precision near-threshold claim.",
+  "files": [
+    {
+      "path": "figures/cross_section_02kev.png",
+      "bytes": 7948301,
+      "sha256": "8ee0c1845fe10de066c26ab38cd482048e73de9f849acf3868d2ee8a8d49293b",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/cross_section_10kev.png",
+      "bytes": 7944172,
+      "sha256": "f2b7b44cb4c8c351242d9dfca549a41ad80c325b2601d0d5fbd2c648c7b69cc1",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/cross_section_80kev.png",
+      "bytes": 7923936,
+      "sha256": "df165b99fa4e5ff7e10aba9f04421df1d86cbee804c1cbc9bf90921c1f440eaf",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/direction_globe_polarized.png",
+      "bytes": 7366688,
+      "sha256": "d1a9222753dc54b9dd111beac0d027a386424d5616d03d56a5fdc0e8146981b1",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/direction_globe_unpolarized.png",
+      "bytes": 7405788,
+      "sha256": "c5404de0b98a3631d3faeff95fa2953ad33b1992b60393e9b3cdea9ebe8c8c5c",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/photoelectric_interaction.png",
+      "bytes": 7939385,
+      "sha256": "1519503c521fbf3c314aaedcb539561e976d0173cb89692d321be7fff4b730bd",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/gas_cell_polarimeter.png",
+      "bytes": 8195269,
+      "sha256": "dbacedffe1b21759291a94f3763dc7d30d872ff1853372d4ec6bfe93b67da0c9",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/tracks_to_modulation.png",
+      "bytes": 7437674,
+      "sha256": "ff560b54b52c1284e6dfdc295b32ee413baab40958b3cf8793c5256d12d1fa9d",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/polarization_angle_phase.png",
+      "bytes": 7444506,
+      "sha256": "85b9af2f2870ec11481473286dd396c794fbeea10f6b0a0c7e8700de3b48e48f",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/polarization_degree_amplitude.png",
+      "bytes": 7443627,
+      "sha256": "9d62e9d36380af444ceb2dcf8032a7f173e9a178749a537fc010ea0e397214a9",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "figures/hero.png",
+      "bytes": 7178759,
+      "sha256": "b5351a82322404de28481eb0eea96da4fa002228f4b78dcf82d821a706277319",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "path": "animations/energy_evolution.mp4",
+      "bytes": 2834340,
+      "sha256": "2e73ab26788792406a7049d91a14ddba7253d26341f3bbf71e63284b8ed2d70a",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "216"
+          }
+        ],
+        "format": {
+          "duration": "9.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/energy_evolution_unpolarized.mp4",
+      "bytes": 2766229,
+      "sha256": "a45a92e64c387ecc64b0b191a598d3a8c7b0798060970506bbea9a6f0f950f27",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "216"
+          }
+        ],
+        "format": {
+          "duration": "9.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/energy_evolution_direction_globe.mp4",
+      "bytes": 2817173,
+      "sha256": "9ab0e1962a6a665a4007de9fce72adc496bb599306205691e3949df5421a1f9b",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "216"
+          }
+        ],
+        "format": {
+          "duration": "9.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/energy_evolution_direction_globe_unpolarized.mp4",
+      "bytes": 2734572,
+      "sha256": "80c00bd75d073a998f5d104d750c54c56ec470614dc543f64e61bbae1741d67d",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "216"
+          }
+        ],
+        "format": {
+          "duration": "9.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/photoelectric_interactions.mp4",
+      "bytes": 2058513,
+      "sha256": "f2c04d59d34a855ba389b4a4981323d34fda814eebe25e53634933ad1b27ec34",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "156"
+          }
+        ],
+        "format": {
+          "duration": "6.500000"
+        }
+      }
+    },
+    {
+      "path": "animations/gas_cell_orbit.mp4",
+      "bytes": 2895978,
+      "sha256": "137849aba73a83440bfb2d9a136262523340fb0ee3a81123fe5d6f33ac76b955",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "120"
+          }
+        ],
+        "format": {
+          "duration": "5.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/tracks_to_modulation_animation.mp4",
+      "bytes": 2296799,
+      "sha256": "357faf15e0ff2f4f9b5103541a0c8f75526d4c23115f117befe5d3bf88b3529d",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "288"
+          }
+        ],
+        "format": {
+          "duration": "12.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/polarization_angle_animation.mp4",
+      "bytes": 1543221,
+      "sha256": "17c834699a37c92c9b0f67002fc421d97f36056d94beff3980dc65a6160681c7",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "132"
+          }
+        ],
+        "format": {
+          "duration": "5.500000"
+        }
+      }
+    },
+    {
+      "path": "animations/polarization_degree_animation.mp4",
+      "bytes": 1073641,
+      "sha256": "d370cfd4ae107c3bfe70531deb15a5c1b3082e09c91c103a0e1f06dea358485d",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "132"
+          }
+        ],
+        "format": {
+          "duration": "5.500000"
+        }
+      }
+    },
+    {
+      "path": "animations/tracks_accumulation.mp4",
+      "bytes": 1537455,
+      "sha256": "9340c343bca1c71c0be7cc1c37a7f0d7e3900718005eddba4601924b90d91412",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "30/1",
+            "nb_frames": "660"
+          }
+        ],
+        "format": {
+          "duration": "22.000000"
+        }
+      }
+    },
+    {
+      "path": "animations/polarization_degree.mp4",
+      "bytes": 4390537,
+      "sha256": "eea982fb61eef2a4cc988e5776240a84980b448889e40d2d320fc04f0062aeb7",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "30/1",
+            "nb_frames": "384"
+          }
+        ],
+        "format": {
+          "duration": "12.800000"
+        }
+      }
+    },
+    {
+      "path": "animations/polarization_angle.mp4",
+      "bytes": 3097280,
+      "sha256": "f791fb5892921eaee05dcaa4f64c63343663c60617eb6e086e22eab3e7bb30f2",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "30/1",
+            "nb_frames": "240"
+          }
+        ],
+        "format": {
+          "duration": "8.000000"
+        }
+      }
+    }
+  ]
+}
