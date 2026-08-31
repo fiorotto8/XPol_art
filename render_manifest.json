@@ -19,8 +19,8 @@
     "dither": "bayer",
     "bayer_scale": 5
   },
-  "artifact_count": 37,
-  "artifact_bytes": 183781431,
+  "artifact_count": 35,
+  "artifact_bytes": 176069067,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -74,12 +74,8 @@
   },
   "photoelectric_interaction_sequence": {
     "renderer": "visualization.scenes.photoelectric_interaction_frame",
-    "release_names": [
-      "photoelectric_interactions",
-      "photoelectron_emission"
-    ],
-    "event_seed": 830,
-    "relationship": "photoelectron_emission is a compatibility release name for the same deterministic interaction sequence"
+    "release_name": "photoelectric_interactions",
+    "event_seed": 830
   },
   "animation_timing_seconds": {
     "energy_evolution": 9.0,
@@ -87,7 +83,6 @@
     "energy_evolution_direction_globe": 9.0,
     "energy_evolution_direction_globe_unpolarized": 9.0,
     "photoelectric_interactions": 6.5,
-    "photoelectron_emission": 6.5,
     "tracks_to_modulation": {
       "total": 12.0,
       "accumulation": 9.0,
@@ -263,27 +258,6 @@
     },
     {
       "path": "animations/photoelectric_interactions.mp4",
-      "bytes": 2058513,
-      "sha256": "f2c04d59d34a855ba389b4a4981323d34fda814eebe25e53634933ad1b27ec34",
-      "media": {
-        "programs": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1920,
-            "height": 1080,
-            "pix_fmt": "yuv420p",
-            "r_frame_rate": "24/1",
-            "nb_frames": "156"
-          }
-        ],
-        "format": {
-          "duration": "6.500000"
-        }
-      }
-    },
-    {
-      "path": "animations/photoelectron_emission.mp4",
       "bytes": 2058513,
       "sha256": "f2c04d59d34a855ba389b4a4981323d34fda814eebe25e53634933ad1b27ec34",
       "media": {
@@ -508,20 +482,6 @@
     },
     {
       "path": "animations/photoelectric_interactions.gif",
-      "bytes": 5653851,
-      "sha256": "780f46d51606c73aee2f80ad42e7c48dafc4eac232b5c94dbdeb7be748cf6daf",
-      "media": {
-        "format": "GIF",
-        "width": 960,
-        "height": 540,
-        "frames": 78,
-        "duration_ms": 6500,
-        "loop": 0,
-        "approx_fps": 12.0
-      }
-    },
-    {
-      "path": "animations/photoelectron_emission.gif",
       "bytes": 5653851,
       "sha256": "780f46d51606c73aee2f80ad42e7c48dafc4eac232b5c94dbdeb7be748cf6daf",
       "media": {

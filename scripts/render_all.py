@@ -7,7 +7,7 @@ Render the eleven stills and nine cinematic animations at 4K/1080p settings::
 
     PYTHONPATH=src python3 scripts/render_all.py --quality production
 
-Render only one scene while iterating::
+Render only one scene while iterating (written under ``frames/draft``)::
 
     PYTHONPATH=src python3 scripts/render_all.py --quality draft --only hero
 
@@ -61,9 +61,11 @@ from visualization.scenes import (  # noqa: E402
     photoelectric_interaction_frame,
 )
 from scripts.release_inventory import (  # noqa: E402
+    ANIMATION_FPS,
     ANIMATION_NAMES,
+    ANIMATION_SIZE,
     CORE_RENDER_NAMES,
-    PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
+    STILL_SIZE,
     STILL_NAMES,
 )
 from scripts.generate_gif_previews import (  # noqa: E402
@@ -88,6 +90,18 @@ def project_version() -> str:
         return str(tomllib.load(stream)["project"]["version"])
 
 
+def _render_output_directory(
+    quality_name: str,
+    requested: Path | None,
+) -> Path | None:
+    """Keep iterative renders away from the canonical release directories."""
+    if requested is not None:
+        return Path(requested)
+    if quality_name == "production":
+        return None
+    return ROOT / "frames" / "draft"
+
+
 @dataclass(frozen=True)
 class Quality:
     still_size: tuple[int, int]
@@ -100,7 +114,9 @@ class Quality:
 
 QUALITIES = {
     "draft": Quality((1280, 720), (1920, 1080), (960, 540), 12, 0.30, 22),
-    "production": Quality((3840, 2160), (3840, 2160), (1920, 1080), 24, 1.0, 17),
+    "production": Quality(
+        STILL_SIZE, STILL_SIZE, ANIMATION_SIZE, ANIMATION_FPS, 1.0, 17
+    ),
 }
 
 
@@ -239,9 +255,13 @@ class RawVideoEncoder:
         self.temporary_path.unlink(missing_ok=True)
 
 
-def render_still(name: str, quality: Quality) -> Path:
+def render_still(
+    name: str,
+    quality: Quality,
+    output_dir: Path | None = None,
+) -> Path:
     size = quality.hero_size if name == "hero" else quality.still_size
-    path = FIGURES / f"{name}.png"
+    path = (FIGURES if output_dir is None else Path(output_dir)) / f"{name}.png"
     if name == "cross_section_02kev":
         image = cross_section_frame(2.0, size=size)
     elif name == "cross_section_10kev":
@@ -328,7 +348,11 @@ def _direction_globe_energy_frame(
     )
 
 
-def render_animation(name: str, quality: Quality) -> Path:
+def render_animation(
+    name: str,
+    quality: Quality,
+    output_dir: Path | None = None,
+) -> Path:
     size = quality.video_size
     data_accumulation = None
     data_interactions = None
@@ -350,7 +374,7 @@ def render_animation(name: str, quality: Quality) -> Path:
         frame_function = lambda p: _direction_globe_energy_frame(
             p, size, polarization=0.0
         )
-    elif name in PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES:
+    elif name == "photoelectric_interactions":
         seconds = 6.5
         data_interactions = make_interaction_events()
         frame_function = lambda p: photoelectric_interaction_frame(p, size=size, events=data_interactions)
@@ -374,7 +398,7 @@ def render_animation(name: str, quality: Quality) -> Path:
         raise KeyError(name)
 
     frame_count = _frame_count(seconds, quality)
-    path = ANIMATIONS / f"{name}.mp4"
+    path = (ANIMATIONS if output_dir is None else Path(output_dir)) / f"{name}.mp4"
     encoder = RawVideoEncoder(path, size, quality.fps, quality.crf)
     started = time.monotonic()
     try:
@@ -557,12 +581,8 @@ def write_manifest() -> Path:
         },
         "photoelectric_interaction_sequence": {
             "renderer": "visualization.scenes.photoelectric_interaction_frame",
-            "release_names": list(PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES),
+            "release_name": "photoelectric_interactions",
             "event_seed": 830,
-            "relationship": (
-                "photoelectron_emission is a compatibility release name for the "
-                "same deterministic interaction sequence"
-            ),
         },
         "animation_timing_seconds": {
             "energy_evolution": 9.0,
@@ -570,7 +590,6 @@ def write_manifest() -> Path:
             "energy_evolution_direction_globe": 9.0,
             "energy_evolution_direction_globe_unpolarized": 9.0,
             "photoelectric_interactions": 6.5,
-            "photoelectron_emission": 6.5,
             "tracks_to_modulation": {
                 "total": 12.0,
                 "accumulation": 9.0,
@@ -604,6 +623,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--manifest-only", action="store_true")
     parser.add_argument("--no-manifest", action="store_true")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help=(
+            "Write selected renders outside the canonical figures/ and animations/ "
+            "directories. Draft renders default to frames/draft/."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -614,12 +641,24 @@ def main() -> int:
         return 0
     quality = QUALITIES[args.quality]
     selected = tuple(args.only) if args.only else CORE_RENDER_NAMES
+    output_dir = _render_output_directory(args.quality, args.output_dir)
     for name in selected:
         started = time.monotonic()
         print(f"Rendering {name} [{args.quality}]", flush=True)
-        path = render_still(name, quality) if name in STILL_NAMES else render_animation(name, quality)
-        print(f"  wrote {path.relative_to(ROOT)} in {time.monotonic() - started:.1f}s", flush=True)
-    if not args.no_manifest:
+        path = (
+            render_still(name, quality, output_dir)
+            if name in STILL_NAMES
+            else render_animation(name, quality, output_dir)
+        )
+        try:
+            display_path = path.relative_to(ROOT)
+        except ValueError:
+            display_path = path
+        print(
+            f"  wrote {display_path} in {time.monotonic() - started:.1f}s",
+            flush=True,
+        )
+    if not args.no_manifest and args.quality == "production" and output_dir is None:
         print(f"Wrote {write_manifest().relative_to(ROOT)}", flush=True)
     return 0
 

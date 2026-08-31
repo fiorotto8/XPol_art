@@ -24,8 +24,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.generate_gif_previews import inspect_gif  # noqa: E402
-from scripts.release_inventory import ANIMATION_NAMES, EXPECTED_RELEASE_PATHS  # noqa: E402
+from scripts.generate_gif_previews import GIF_MAX_SIZE, inspect_gif  # noqa: E402
+from scripts.release_inventory import (  # noqa: E402
+    ANIMATION_CODEC,
+    ANIMATION_FRAME_RATE,
+    ANIMATION_NAMES,
+    ANIMATION_PIXEL_FORMAT,
+    ANIMATION_SIZE,
+    EXPECTED_RELEASE_PATHS,
+    STILL_SIZE,
+)
 
 
 DEFAULT_MANIFEST = ROOT / "render_manifest.json"
@@ -88,6 +96,23 @@ def _decode_video(path: Path) -> None:
     )
 
 
+def _validate_video_contract(relative_path: str, media: dict[str, Any]) -> None:
+    streams = media.get("streams")
+    if not isinstance(streams, list) or len(streams) != 1:
+        raise ValueError(f"MP4 must contain exactly one video stream: {relative_path}")
+    stream = streams[0]
+    expected = {
+        "codec_name": ANIMATION_CODEC,
+        "width": ANIMATION_SIZE[0],
+        "height": ANIMATION_SIZE[1],
+        "pix_fmt": ANIMATION_PIXEL_FORMAT,
+        "r_frame_rate": ANIMATION_FRAME_RATE,
+    }
+    actual = {key: stream.get(key) for key in expected}
+    if actual != expected:
+        raise ValueError(f"MP4 violates the production contract: {relative_path}")
+
+
 def _tracked_release_artifacts() -> set[str] | None:
     """Return tracked release media, ignoring unrelated untracked render debris."""
 
@@ -106,6 +131,7 @@ def _tracked_release_artifacts() -> set[str] | None:
         relative_path
         for relative_path in paths
         if Path(relative_path).suffix.lower() in {".png", ".mp4", ".gif"}
+        and (ROOT / relative_path).is_file()
     }
 
 
@@ -152,18 +178,25 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
                 expected_size = (record.get("width"), record.get("height"))
                 if image.size != expected_size:
                     raise ValueError(f"PNG dimensions mismatch: {relative_path}")
+                if image.size != STILL_SIZE:
+                    raise ValueError(f"PNG violates the production size: {relative_path}")
                 if image.mode != "RGB":
                     raise ValueError(f"PNG must be RGB: {relative_path}")
             png_count += 1
         elif path.suffix.lower() == ".mp4":
-            if _probe_video(path) != record.get("media"):
+            media = _probe_video(path)
+            if media != record.get("media"):
                 raise ValueError(f"video metadata mismatch: {relative_path}")
+            _validate_video_contract(relative_path, media)
             if decode_videos:
                 _decode_video(path)
             mp4_count += 1
         elif path.suffix.lower() == ".gif":
-            if inspect_gif(path) != record.get("media"):
+            media = inspect_gif(path)
+            if media != record.get("media"):
                 raise ValueError(f"GIF metadata mismatch: {relative_path}")
+            if (media["width"], media["height"]) != GIF_MAX_SIZE:
+                raise ValueError(f"GIF violates the production size: {relative_path}")
             gif_count += 1
         else:
             raise ValueError(f"unsupported release artifact: {relative_path}")

@@ -74,7 +74,11 @@ for entry in (str(ROOT), str(SRC)):
         sys.path.insert(0, entry)
 
 from scripts.render_all import RawVideoEncoder  # noqa: E402
-from scripts.release_inventory import COMPANION_ANIMATION_NAMES  # noqa: E402
+from scripts.release_inventory import (  # noqa: E402
+    ANIMATION_FPS,
+    ANIMATION_SIZE,
+    COMPANION_ANIMATION_NAMES,
+)
 from xpol_art import (  # noqa: E402
     OXYGEN_K_BINDING_KEV,
     invert_cos2_azimuth_cdf,
@@ -135,7 +139,7 @@ class RenderQuality:
 
 QUALITIES: Final[dict[str, RenderQuality]] = {
     "draft": RenderQuality((960, 540), 15, 23, 0.28, 900),
-    "production": RenderQuality((1920, 1080), 24, 17, 1.0, 2800),
+    "production": RenderQuality(ANIMATION_SIZE, ANIMATION_FPS, 17, 1.0, 2800),
 }
 
 _DURATION_SECONDS: Final[dict[AnimationName, float]] = {
@@ -870,6 +874,20 @@ def _progress(index: int, frame_count: int) -> float:
     return index / max(1, frame_count - 1)
 
 
+def _render_output_directory(
+    quality_name: str,
+    requested: Path | None,
+    *,
+    smoke: bool,
+) -> Path:
+    """Route non-production output away from canonical animation masters."""
+    if requested is not None:
+        return Path(requested)
+    if quality_name == "production" and not smoke:
+        return ROOT / "animations"
+    return ROOT / "frames" / ("smoke" if smoke else "draft")
+
+
 def _validate_video(
     path: Path,
     *,
@@ -1065,8 +1083,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "animations",
-        help="Destination directory (default: repository animations/).",
+        help=(
+            "Destination directory. Production masters default to animations/; "
+            "draft and smoke output defaults under frames/."
+        ),
     )
     parser.add_argument(
         "--smoke",
@@ -1082,6 +1102,9 @@ def main(argv: list[str] | None = None) -> int:
     selected: tuple[AnimationName, ...] = (
         tuple(args.only) if args.only else ANIMATION_NAMES
     )
+    output_dir = _render_output_directory(
+        args.quality, args.output_dir, smoke=args.smoke
+    )
     for name in selected:
         print(
             f"Rendering {name} [{args.quality}{' smoke' if args.smoke else ''}]",
@@ -1090,7 +1113,7 @@ def main(argv: list[str] | None = None) -> int:
         path = render_animation(
             name,
             quality=quality,
-            output_dir=args.output_dir,
+            output_dir=output_dir,
             smoke=args.smoke,
         )
         print(f"  wrote {path} ({path.stat().st_size:,} bytes)", flush=True)

@@ -3,6 +3,14 @@
 from __future__ import annotations
 
 
+STILL_SIZE = (3840, 2160)
+ANIMATION_SIZE = (1920, 1080)
+ANIMATION_CODEC = "h264"
+ANIMATION_PIXEL_FORMAT = "yuv420p"
+ANIMATION_FPS = 24
+ANIMATION_FRAME_RATE = f"{ANIMATION_FPS}/1"
+
+
 STILL_NAMES = (
     "cross_section_02kev",
     "cross_section_10kev",
@@ -17,17 +25,12 @@ STILL_NAMES = (
     "hero",
 )
 
-PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES = (
-    "photoelectric_interactions",
-    "photoelectron_emission",
-)
-
 CORE_ANIMATION_NAMES = (
     "energy_evolution",
     "energy_evolution_unpolarized",
     "energy_evolution_direction_globe",
     "energy_evolution_direction_globe_unpolarized",
-    *PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
+    "photoelectric_interactions",
     "gas_cell_orbit",
     "tracks_to_modulation_animation",
     "polarization_angle_animation",

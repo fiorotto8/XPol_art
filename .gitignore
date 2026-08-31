@@ -47,7 +47,7 @@ desktop.ini
 # Logs and interrupted render output
 *.log
 *.tmp
-*.part.mp4
+/animations/*.part.mp4
 /animations/*.part.gif
 /animations/*.palette.png
 /figures/_smoke_*.png
