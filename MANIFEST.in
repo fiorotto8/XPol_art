@@ -7,6 +7,7 @@ include render_manifest.json
 recursive-include LICENSES *.md *.txt
 recursive-include animations *.mp4
 recursive-include animations *.gif
+include docs/rendering.md
 recursive-include docs/assets *.jpg
 recursive-include figures *.png
 recursive-include scripts *.py
