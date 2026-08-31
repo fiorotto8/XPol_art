@@ -48,6 +48,10 @@ desktop.ini
 *.log
 *.tmp
 *.part.mp4
+/animations/*.part.gif
+/animations/*.palette.png
+/figures/_smoke_*.png
+/frames/
 
 # Machine-local agent instructions and private prompt material
 .claude/

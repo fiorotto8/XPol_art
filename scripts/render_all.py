@@ -66,6 +66,14 @@ from scripts.release_inventory import (  # noqa: E402
     PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
     STILL_NAMES,
 )
+from scripts.generate_gif_previews import (  # noqa: E402
+    GIF_BAYER_SCALE,
+    GIF_DITHER,
+    GIF_FPS,
+    GIF_MAX_COLORS,
+    GIF_MAX_SIZE,
+    inspect_gif,
+)
 
 
 FIGURES = ROOT / "figures"
@@ -419,6 +427,7 @@ def write_manifest() -> Path:
     records: list[dict[str, object]] = []
     declared_paths = [FIGURES / f"{name}.png" for name in STILL_NAMES]
     declared_paths += [ANIMATIONS / f"{name}.mp4" for name in ANIMATION_NAMES]
+    declared_paths += [ANIMATIONS / f"{name}.gif" for name in ANIMATION_NAMES]
     missing_paths = [path.relative_to(ROOT) for path in declared_paths if not path.is_file()]
     if missing_paths:
         missing = ", ".join(str(path) for path in missing_paths)
@@ -433,7 +442,7 @@ def write_manifest() -> Path:
             with Image.open(path) as image:
                 record["width"] = image.width
                 record["height"] = image.height
-        else:
+        elif path.suffix == ".mp4":
             probe = subprocess.run(
                 [
                     "ffprobe",
@@ -452,15 +461,30 @@ def write_manifest() -> Path:
                 text=True,
             )
             record["media"] = json.loads(probe.stdout)
+        elif path.suffix == ".gif":
+            record["media"] = inspect_gif(path)
+        else:
+            raise ValueError(f"unsupported release artifact: {path}")
         records.append(record)
     manifest = {
-        "manifest_schema_version": 1,
+        "manifest_schema_version": 2,
         "project_version": project_version(),
         "generators": {
             "cinematic_set": "scripts/render_all.py --quality production",
             "companion_statistical_views": (
                 "scripts/render_companion_animations.py --quality production"
             ),
+            "gif_previews": "scripts/generate_gif_previews.py",
+        },
+        "gif_preview_profile": {
+            "source": "same-stem canonical MP4 master",
+            "maximum_size": list(GIF_MAX_SIZE),
+            "target_fps": GIF_FPS,
+            "loop": "infinite",
+            "palette_max_colors": GIF_MAX_COLORS,
+            "palette_stats_mode": "diff",
+            "dither": GIF_DITHER,
+            "bayer_scale": GIF_BAYER_SCALE,
         },
         "artifact_count": len(records),
         "artifact_bytes": sum(int(record["bytes"]) for record in records),

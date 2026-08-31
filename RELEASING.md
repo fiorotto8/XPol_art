@@ -56,6 +56,7 @@ If code affecting a scene has changed, render the complete production set:
 ```bash
 python scripts/render_all.py --quality production
 python scripts/render_companion_animations.py --quality production
+python scripts/generate_gif_previews.py
 ```
 
 If final media were supplied or updated separately, rebuild the manifest after
@@ -65,10 +66,11 @@ all files are in place:
 python scripts/render_all.py --manifest-only
 ```
 
-The expected release inventory is eleven 3840×2160 RGB PNGs and twelve H.264
-`yuv420p` MP4s: nine cinematic masters at 1920×1080 and 24 fps, plus three
-top-down companion masters at 1280×720 and 30 fps. Ensure that no `.part.mp4`
-remains.
+The expected release inventory is eleven 3840×2160 RGB PNGs, thirteen H.264
+`yuv420p` MP4s at 1920×1080 and 24 fps, and thirteen same-stem GIF previews.
+GIFs are generated only from the final MP4 masters at a maximum 960×540,
+approximately 12 fps, and infinite loop. Ensure that no `.part.mp4`,
+`.part.gif`, or temporary palette remains.
 
 ## 5. Verify every artifact
 
@@ -77,9 +79,10 @@ python scripts/verify_release.py --decode-videos
 ```
 
 This verifies the manifest inventory, file sizes, SHA-256 checksums, PNG
-dimensions and modes, MP4 stream metadata, and a complete decode of every
-animation. Review `git diff -- render_manifest.json` and confirm that every
-changed checksum corresponds to an intentional final master.
+dimensions and modes, MP4 stream metadata, a complete decode of every MP4,
+and full Pillow decoding, dimensions, timing, infinite looping, and same-stem
+coverage for every GIF. Review `git diff -- render_manifest.json` and confirm
+that every changed checksum corresponds to an intentional final artifact.
 
 Checksums identify the shipped masters; they do not imply byte-identical
 rerenders across different VTK, GPU, font, Pillow, or FFmpeg environments.

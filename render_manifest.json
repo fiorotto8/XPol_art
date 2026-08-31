@@ -1,12 +1,26 @@
 {
-  "manifest_schema_version": 1,
+  "manifest_schema_version": 2,
   "project_version": "1.0.0",
   "generators": {
     "cinematic_set": "scripts/render_all.py --quality production",
-    "companion_statistical_views": "scripts/render_companion_animations.py --quality production"
+    "companion_statistical_views": "scripts/render_companion_animations.py --quality production",
+    "gif_previews": "scripts/generate_gif_previews.py"
   },
-  "artifact_count": 24,
-  "artifact_bytes": 109490601,
+  "gif_preview_profile": {
+    "source": "same-stem canonical MP4 master",
+    "maximum_size": [
+      960,
+      540
+    ],
+    "target_fps": 12,
+    "loop": "infinite",
+    "palette_max_colors": 128,
+    "palette_stats_mode": "diff",
+    "dither": "bayer",
+    "bayer_scale": 5
+  },
+  "artifact_count": 37,
+  "artifact_bytes": 176267860,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -434,6 +448,188 @@
         "format": {
           "duration": "8.000000"
         }
+      }
+    },
+    {
+      "path": "animations/energy_evolution.gif",
+      "bytes": 6183887,
+      "sha256": "8c4c5f2e356f2dda9d95938d43929a7c88eccc9479a9f25818263e0870a2e36d",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 108,
+        "duration_ms": 9000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/energy_evolution_unpolarized.gif",
+      "bytes": 6471130,
+      "sha256": "6c74d8ac7d49b31cfddce046c77261e0e6717695cb17e8e41b5cc273c4f5b74e",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 108,
+        "duration_ms": 9000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/energy_evolution_direction_globe.gif",
+      "bytes": 7035561,
+      "sha256": "3fa16ce3f88c653b8a7b347cc49a2642875f5503a47f615f2135e19fb08c8b04",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 108,
+        "duration_ms": 9000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/energy_evolution_direction_globe_unpolarized.gif",
+      "bytes": 6740800,
+      "sha256": "d6458f5765fe50cee3c940f83ea800567081bdeaf7bc5f8ed6230598dbfb32e2",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 108,
+        "duration_ms": 9000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/photoelectric_interactions.gif",
+      "bytes": 5653851,
+      "sha256": "780f46d51606c73aee2f80ad42e7c48dafc4eac232b5c94dbdeb7be748cf6daf",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 78,
+        "duration_ms": 6500,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/photoelectron_emission.gif",
+      "bytes": 5653851,
+      "sha256": "780f46d51606c73aee2f80ad42e7c48dafc4eac232b5c94dbdeb7be748cf6daf",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 78,
+        "duration_ms": 6500,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/gas_cell_orbit.gif",
+      "bytes": 5903611,
+      "sha256": "6d3faf4975970aa856d477474ee8688ce983687bd2d20436375e934c63e04587",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 60,
+        "duration_ms": 5000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/tracks_to_modulation_animation.gif",
+      "bytes": 3273067,
+      "sha256": "fe2afb5ba9ccbc541e7da70e7ba8a6764a435876c12f4b68fe2d61e16254f3f7",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 144,
+        "duration_ms": 12000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/polarization_angle_animation.gif",
+      "bytes": 3091588,
+      "sha256": "ba6da72d61b3f2767d76c4ba30630b0ba836cc17d69150e12f3f178643809086",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 66,
+        "duration_ms": 5500,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/polarization_degree_animation.gif",
+      "bytes": 2238833,
+      "sha256": "6546c4fe1934453fa109f9d039975abe7a8328c783a0321c4cc726a06587938c",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 66,
+        "duration_ms": 5500,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/tracks_accumulation.gif",
+      "bytes": 3318882,
+      "sha256": "3fd986e27f54185afb83b43274b6a58eb3d900dee02495a6d983a1ae7b82b775",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 264,
+        "duration_ms": 22000,
+        "loop": 0,
+        "approx_fps": 12.0
+      }
+    },
+    {
+      "path": "animations/polarization_degree.gif",
+      "bytes": 5478222,
+      "sha256": "05216b93fa43b07ae10f6c2340d4c1c55006d8677e28e18909ac6bdb02445a93",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 154,
+        "duration_ms": 12830,
+        "loop": 0,
+        "approx_fps": 12.003
+      }
+    },
+    {
+      "path": "animations/polarization_angle.gif",
+      "bytes": 5733976,
+      "sha256": "76d2077766f68cb48a75f419cd195654d709183e4ec6d50b46d1442e6a71199c",
+      "media": {
+        "format": "GIF",
+        "width": 960,
+        "height": 540,
+        "frames": 96,
+        "duration_ms": 8000,
+        "loop": 0,
+        "approx_fps": 12.0
       }
     }
   ]

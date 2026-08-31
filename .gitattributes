@@ -18,6 +18,7 @@ LICENSE text eol=lf
 *.jpg binary
 *.jpeg binary
 *.mp4 binary
+*.gif binary
 
 # Keep generated visual assets out of GitHub language statistics.
 figures/** linguist-generated=true

@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.release_inventory import EXPECTED_RELEASE_PATHS  # noqa: E402
+from scripts.generate_gif_previews import inspect_gif  # noqa: E402
+from scripts.release_inventory import ANIMATION_NAMES, EXPECTED_RELEASE_PATHS  # noqa: E402
 
 
 DEFAULT_MANIFEST = ROOT / "render_manifest.json"
@@ -87,9 +88,30 @@ def _decode_video(path: Path) -> None:
     )
 
 
+def _tracked_release_artifacts() -> set[str] | None:
+    """Return tracked release media, ignoring unrelated untracked render debris."""
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z", "--", "figures", "animations"],
+            check=False,
+            capture_output=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    paths = result.stdout.decode("utf-8").split("\0")
+    return {
+        relative_path
+        for relative_path in paths
+        if Path(relative_path).suffix.lower() in {".png", ".mp4", ".gif"}
+    }
+
+
 def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("manifest_schema_version") != 1:
+    if manifest.get("manifest_schema_version") != 2:
         raise ValueError("unsupported or missing manifest schema version")
     with (ROOT / "pyproject.toml").open("rb") as stream:
         package_version = str(tomllib.load(stream)["project"]["version"])
@@ -100,8 +122,10 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
         raise ValueError("manifest must contain a non-empty files list")
 
     declared: set[str] = set()
+    records_by_path: dict[str, dict[str, Any]] = {}
     png_count = 0
     mp4_count = 0
+    gif_count = 0
     total_bytes = 0
     for record in records:
         if not isinstance(record, dict) or not isinstance(record.get("path"), str):
@@ -110,6 +134,7 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
         if relative_path in declared:
             raise ValueError(f"duplicate manifest record: {relative_path}")
         declared.add(relative_path)
+        records_by_path[relative_path] = record
         path = _resolve_artifact(relative_path)
         if not path.is_file():
             raise FileNotFoundError(relative_path)
@@ -136,20 +161,24 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
             if decode_videos:
                 _decode_video(path)
             mp4_count += 1
+        elif path.suffix.lower() == ".gif":
+            if inspect_gif(path) != record.get("media"):
+                raise ValueError(f"GIF metadata mismatch: {relative_path}")
+            gif_count += 1
         else:
             raise ValueError(f"unsupported release artifact: {relative_path}")
 
-    actual = {
-        str(path.relative_to(ROOT))
-        for directory, pattern in ((ROOT / "figures", "*.png"), (ROOT / "animations", "*.mp4"))
-        for path in directory.glob(pattern)
-    }
-    if actual != declared:
-        missing = sorted(declared - actual)
-        unlisted = sorted(actual - declared)
+    tracked = _tracked_release_artifacts()
+    if tracked is not None and tracked != declared:
+        missing = sorted(declared - tracked)
+        unlisted = sorted(tracked - declared)
         raise ValueError(f"manifest inventory mismatch; missing={missing}, unlisted={unlisted}")
     if list((ROOT / "animations").glob("*.part.mp4")):
         raise ValueError("incomplete .part.mp4 files are present")
+    if list((ROOT / "animations").glob("*.part.gif")):
+        raise ValueError("incomplete .part.gif files are present")
+    if list((ROOT / "animations").glob("*.palette.png")):
+        raise ValueError("temporary GIF palettes are present")
     expected = set(EXPECTED_RELEASE_PATHS)
     if declared != expected:
         missing = sorted(expected - declared)
@@ -157,13 +186,31 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
         raise ValueError(
             f"release roster mismatch; missing={missing}, unexpected={unexpected}"
         )
+
+    for name in ANIMATION_NAMES:
+        mp4_path = f"animations/{name}.mp4"
+        gif_path = f"animations/{name}.gif"
+        if gif_path not in declared:
+            raise ValueError(f"same-stem GIF is missing for {mp4_path}")
+        video_media = records_by_path[mp4_path]["media"]
+        gif_media = records_by_path[gif_path]["media"]
+        stream = video_media["streams"][0]
+        source_ratio = int(stream["width"]) / int(stream["height"])
+        preview_ratio = int(gif_media["width"]) / int(gif_media["height"])
+        if abs(source_ratio - preview_ratio) > 0.005:
+            raise ValueError(f"GIF aspect ratio mismatch: {gif_path}")
+        source_duration = float(video_media["format"]["duration"])
+        preview_duration = int(gif_media["duration_ms"]) / 1000.0
+        if abs(source_duration - preview_duration) > 0.11:
+            raise ValueError(f"GIF duration mismatch: {gif_path}")
+
     if manifest.get("artifact_count") != len(records):
         raise ValueError("manifest artifact count mismatch")
     if manifest.get("artifact_bytes") != total_bytes:
         raise ValueError("manifest aggregate byte-size mismatch")
 
     print(
-        f"release verified: {png_count} PNGs, {mp4_count} MP4s, "
+        f"release verified: {png_count} PNGs, {mp4_count} MP4s, {gif_count} GIFs, "
         f"{total_bytes:,} bytes"
     )
 

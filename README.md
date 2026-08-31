@@ -106,20 +106,22 @@ All eleven production stills are 3840×2160 PNGs.
 | [Hero illustration](figures/hero.png) | Astronomical source → gas detector → tracks → modulation → polarization |
 
 The ten cinematic production animations are 1920×1080 at 24 fps, encoded as
-H.264 `yuv420p` with CRF 17 and web fast-start.
+H.264 `yuv420p` with CRF 17 and web fast-start. Each canonical MP4 has a
+same-stem GIF preview derived from that final master at 960×540 and
+approximately 12 fps with an infinite loop.
 
-| Animation | Duration | What it communicates |
-|---|---:|---|
-| [Polarized energy evolution](animations/energy_evolution.mp4) | 9.0 s | Cue-free orbit around the probability-volume lobes, marked EVPA, and true readout-plane azimuth marginal |
-| [Unpolarized energy evolution](animations/energy_evolution_unpolarized.mp4) | 9.0 s | Matching energy evolution with uniform azimuth and no assigned EVPA |
-| [Polarized direction globe](animations/energy_evolution_direction_globe.mp4) | 9.0 s | Fixed-radius view whose two bright sectors identify favored directions |
-| [Unpolarized direction globe](animations/energy_evolution_direction_globe_unpolarized.mp4) | 9.0 s | Matching fixed-radius view with an azimuthally uniform bright band |
-| [Photoelectric interactions](animations/photoelectric_interactions.mp4) | 6.5 s | Entering photons, absorption vertices, and sampled electron tracks |
-| [Photoelectron emission](animations/photoelectron_emission.mp4) | 6.5 s | Compatibility release name for the same deterministic interaction sequence and tracked renderer |
-| [Gas-cell orbit](animations/gas_cell_orbit.mp4) | 5.0 s | Spatial orbit around the transparent polarimeter and readout geometry |
-| [Tracks to modulation](animations/tracks_to_modulation_animation.mp4) | 12.0 s | Slow accumulation, ideal-versus-blurred response, and a three-second final hold |
-| [Polarization angle](animations/polarization_angle_animation.mp4) | 5.5 s | EVPA rotation expressed through modulation phase |
-| [Polarization degree](animations/polarization_degree_animation.mp4) | 5.5 s | Polarization fraction expressed through modulation amplitude |
+| Animation | Preview | Duration | What it communicates |
+|---|---|---:|---|
+| [Polarized energy evolution](animations/energy_evolution.mp4) | [GIF](animations/energy_evolution.gif) | 9.0 s | Cue-free orbit around the probability-volume lobes, marked EVPA, and true readout-plane azimuth marginal |
+| [Unpolarized energy evolution](animations/energy_evolution_unpolarized.mp4) | [GIF](animations/energy_evolution_unpolarized.gif) | 9.0 s | Matching energy evolution with uniform azimuth and no assigned EVPA |
+| [Polarized direction globe](animations/energy_evolution_direction_globe.mp4) | [GIF](animations/energy_evolution_direction_globe.gif) | 9.0 s | Fixed-radius view whose two bright sectors identify favored directions |
+| [Unpolarized direction globe](animations/energy_evolution_direction_globe_unpolarized.mp4) | [GIF](animations/energy_evolution_direction_globe_unpolarized.gif) | 9.0 s | Matching fixed-radius view with an azimuthally uniform bright band |
+| [Photoelectric interactions](animations/photoelectric_interactions.mp4) | [GIF](animations/photoelectric_interactions.gif) | 6.5 s | Entering photons, absorption vertices, and sampled electron tracks |
+| [Photoelectron emission](animations/photoelectron_emission.mp4) | [GIF](animations/photoelectron_emission.gif) | 6.5 s | Compatibility release name for the same deterministic interaction sequence and tracked renderer |
+| [Gas-cell orbit](animations/gas_cell_orbit.mp4) | [GIF](animations/gas_cell_orbit.gif) | 5.0 s | Spatial orbit around the transparent polarimeter and readout geometry |
+| [Tracks to modulation](animations/tracks_to_modulation_animation.mp4) | [GIF](animations/tracks_to_modulation_animation.gif) | 12.0 s | Slow accumulation, ideal-versus-blurred response, and a three-second final hold |
+| [Polarization angle](animations/polarization_angle_animation.mp4) | [GIF](animations/polarization_angle_animation.gif) | 5.5 s | EVPA rotation expressed through modulation phase |
+| [Polarization degree](animations/polarization_degree_animation.mp4) | [GIF](animations/polarization_degree_animation.gif) | 5.5 s | Polarization fraction expressed through modulation amplitude |
 
 Three complementary statistical animations use the same 1920×1080, 24 fps,
 H.264 `yuv420p` delivery contract and cinematic palette. They revisit angle,
@@ -131,11 +133,11 @@ share one physics and scene implementation. The latter preserves the older
 public filename; both are rendered from the canonical `xpol_art` Sauter model
 with the same fixed event seed.
 
-| Companion animation | Duration | What it communicates |
-|---|---:|---|
-| [Track accumulation](animations/tracks_accumulation.mp4) | 22.0 s | Individual reconstructed photoelectron azimuths progressively fill the histogram and reveal the finite-sample modulation estimator |
-| [Polarization degree](animations/polarization_degree.mp4) | 12.8 s | The direction population changes modulation amplitude at fixed EVPA |
-| [Polarization angle](animations/polarization_angle.mp4) | 8.0 s | The readout-plane EVPA rotates together with the two-fold modulation phase |
+| Companion animation | Preview | Duration | What it communicates |
+|---|---|---:|---|
+| [Track accumulation](animations/tracks_accumulation.mp4) | [GIF](animations/tracks_accumulation.gif) | 22.0 s | Individual reconstructed photoelectron azimuths progressively fill the histogram and reveal the finite-sample modulation estimator |
+| [Polarization degree](animations/polarization_degree.mp4) | [GIF](animations/polarization_degree.gif) | 12.8 s | The direction population changes modulation amplitude at fixed EVPA |
+| [Polarization angle](animations/polarization_angle.mp4) | [GIF](animations/polarization_angle.gif) | 8.0 s | The readout-plane EVPA rotates together with the two-fold modulation phase |
 
 The native companion renderer isolates intrinsic Sauter statistics, uses the
 canonical oxygen K-shell binding energy, and keeps event identity fixed during
@@ -247,14 +249,25 @@ Both renderers stream frames to FFmpeg rather than storing them in the project
 directory; a sibling `.part.mp4` is promoted atomically only after the encode
 succeeds.
 
+Regenerate every GIF preview from the final MP4 masters with one deterministic
+FFmpeg palette-generation/palette-use profile:
+
+```bash
+python scripts/generate_gif_previews.py
+```
+
+The preview generator uses restrained ordered dithering and validates full
+decoding, dimensions, timing, and infinite looping before atomically promoting
+each `.part.gif`.
+
 Rebuild the checksummed output manifest without rendering:
 
 ```bash
 python scripts/render_all.py --manifest-only
 ```
 
-Verify the complete release inventory, PNG properties, MP4 metadata, SHA-256
-checksums, and an end-to-end decode of every animation:
+Verify the complete release inventory, PNG properties, MP4 metadata, readable
+same-stem GIFs, SHA-256 checksums, and an end-to-end decode of every MP4:
 
 ```bash
 python scripts/verify_release.py --decode-videos

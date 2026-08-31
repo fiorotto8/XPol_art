@@ -10,12 +10,16 @@ import yaml
 import scripts.render_all as render_all
 from scripts.release_inventory import (
     ALL_NAMES,
+    ANIMATION_GIF_PATHS,
     ANIMATION_NAMES,
+    ANIMATION_MP4_PATHS,
     COMPANION_ANIMATION_NAMES,
     CORE_ANIMATION_NAMES,
     CORE_RENDER_NAMES,
+    EXPECTED_RELEASE_PATHS,
     PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
     STILL_NAMES,
+    STILL_PATHS,
 )
 
 
@@ -47,6 +51,13 @@ EXPECTED_ARTIFACTS = {
     "animations/polarization_degree.mp4",
     "animations/polarization_angle.mp4",
 }
+EXPECTED_MP4_ARTIFACTS = {
+    path for path in EXPECTED_ARTIFACTS if path.endswith(".mp4")
+}
+EXPECTED_GIF_ARTIFACTS = {
+    f"{Path(path).with_suffix('')}" + ".gif" for path in EXPECTED_MP4_ARTIFACTS
+}
+EXPECTED_ARTIFACTS |= EXPECTED_GIF_ARTIFACTS
 
 
 def test_release_version_is_consistent() -> None:
@@ -78,6 +89,11 @@ def test_release_and_renderer_inventories_are_explicit() -> None:
     assert ALL_NAMES == STILL_NAMES + ANIMATION_NAMES
     assert CORE_RENDER_NAMES == STILL_NAMES + CORE_ANIMATION_NAMES
     assert not set(COMPANION_ANIMATION_NAMES) & set(CORE_RENDER_NAMES)
+    assert set(ANIMATION_MP4_PATHS) == EXPECTED_MP4_ARTIFACTS
+    assert set(ANIMATION_GIF_PATHS) == EXPECTED_GIF_ARTIFACTS
+    assert EXPECTED_RELEASE_PATHS == (
+        STILL_PATHS + ANIMATION_MP4_PATHS + ANIMATION_GIF_PATHS
+    )
 
 
 def test_creator_and_license_metadata_are_consistent() -> None:
