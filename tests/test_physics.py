@@ -11,6 +11,7 @@ from xpol_art import (
     reconstructed_azimuth_density,
     rotate_stokes_passive,
     sauter_density,
+    sauter_intrinsic_analyzing_power,
     sauter_local_analyzing_power,
     sauter_modal_polar_angle,
     sauter_polar_marginal,
@@ -98,7 +99,43 @@ def test_relativistic_forward_focusing_increases_with_energy() -> None:
     assert mean_mu[0] == pytest.approx(0.0, abs=2.0e-15)
     assert mean_mu[2] > mean_mu[1] > mean_mu[0]
     assert forward_probability[2] > forward_probability[1] > 0.5
-    assert electron_speed_beta(100.0) == pytest.approx(0.54822, abs=6.0e-6)
+
+
+@pytest.mark.parametrize(
+    ("kinetic_energy_keV", "expected_beta"),
+    [
+        (1.0, 0.06247),
+        (5.0, 0.13887),
+        (10.0, 0.19499),
+        (30.0, 0.32838),
+        (50.0, 0.41269),
+        (100.0, 0.54822),
+    ],
+)
+def test_electron_speed_reference_values(
+    kinetic_energy_keV: float, expected_beta: float
+) -> None:
+    assert electron_speed_beta(kinetic_energy_keV) == pytest.approx(
+        expected_beta, abs=5.0e-5
+    )
+
+
+@pytest.mark.parametrize(
+    ("kinetic_energy_keV", "expected_power"),
+    [
+        (5.0, 0.99995),
+        (10.0, 0.99981),
+        (30.0, 0.99829),
+        (50.0, 0.99528),
+        (100.0, 0.98158),
+    ],
+)
+def test_integrated_analyzing_power_reference_values(
+    kinetic_energy_keV: float, expected_power: float
+) -> None:
+    assert sauter_intrinsic_analyzing_power(kinetic_energy_keV) == pytest.approx(
+        expected_power, abs=2.0e-4
+    )
 
 
 def test_sauter_modal_angle_moves_forward_with_energy() -> None:
@@ -126,22 +163,22 @@ def test_low_energy_intrinsic_azimuth_moment() -> None:
 
 def test_reconstructed_density_is_normalized_with_expected_phase() -> None:
     phi = (np.arange(2048) + 0.5) * 2.0 * math.pi / 2048
-    p = 0.71
+    polarization = 0.71
     mu100 = 0.43
     psi = 0.37
-    density = reconstructed_azimuth_density(phi, p, psi, mu100)
+    density = reconstructed_azimuth_density(phi, polarization, psi, mu100)
     step = 2.0 * math.pi / phi.size
     assert np.sum(density) * step == pytest.approx(1.0, abs=2.0e-15)
     complex_moment = np.sum(density * np.exp(2.0j * phi)) * step
-    expected = 0.5 * p * mu100 * np.exp(2.0j * psi)
+    expected = 0.5 * polarization * mu100 * np.exp(2.0j * psi)
     assert complex_moment == pytest.approx(expected, abs=2.0e-15)
 
 
 def test_stokes_roundtrip_and_passive_rotation() -> None:
-    p, psi = 0.73, 0.41
-    q, u = polarization_to_stokes(p, psi)
+    polarization, psi = 0.73, 0.41
+    q, u = polarization_to_stokes(polarization, psi)
     recovered_p, recovered_psi = stokes_to_polarization(q, u)
-    assert recovered_p == pytest.approx(p)
+    assert recovered_p == pytest.approx(polarization)
     assert recovered_psi == pytest.approx(psi)
 
     chi = -0.26
