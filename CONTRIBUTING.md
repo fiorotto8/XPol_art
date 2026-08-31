@@ -28,8 +28,8 @@ python -m pytest
 
 Rendering also requires `ffmpeg` and `ffprobe` on `PATH`, an FFmpeg build with
 `libx264`, suitable fonts, and a working VTK off-screen backend. See the
-[README](README.md#quick-start-from-a-source-checkout) for Ubuntu, WSL, EGL,
-and Xvfb notes.
+[rendering guide](docs/rendering.md) for Ubuntu, WSL, EGL, Xvfb, and output
+routing.
 
 ## Change contracts
 
@@ -86,6 +86,10 @@ For renderer changes, smoke-test the affected scene at draft quality:
 python scripts/render_all.py --quality draft --only NAME
 python scripts/render_companion_animations.py --quality draft --only NAME
 ```
+
+These commands write under ignored `frames/draft/` paths by default and do not
+replace canonical release artifacts. Use `--output-dir` for another temporary
+destination.
 
 If committed publication artifacts change, render the intended production
 outputs, regenerate the manifest, and perform full verification:

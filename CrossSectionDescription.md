@@ -4,14 +4,6 @@
 
 This document is a physics and implementation guide for generating the **initial emission directions and energies of electrons produced by 1–100 keV X-rays**, with emphasis on photoelectric polarimetry in gas detectors for space instrumentation.
 
-> **Implementation status of this repository.** The rendered visual set and
-> `src/xpol_art/` currently implement the normalized leading-order Sauter
-> K-shell angular kernel for oxygen K-shell photoabsorption, with a separately
-> declared illustrative detector response. The evaluated total/subshell rates,
-> alternative atomic models, molecular-edge data, and Compton process discussed
-> below are requirements and extension guidance; they are not claimed as
-> implemented by the present artwork workflow.
-
 The package described here should separate three layers that are often mixed in simplified polarimetry simulations:
 
 1. **Interaction probability:** total and subshell cross sections determine whether the photon undergoes photoelectric absorption, Compton scattering, or Rayleigh scattering, and which element and shell are involved.

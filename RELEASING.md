@@ -2,6 +2,8 @@
 
 This checklist prepares a versioned physics package and its matched visual
 artifact set. Run it from a clean source checkout using Python 3.11 or newer.
+General headless-rendering setup and troubleshooting live in the
+[rendering guide](docs/rendering.md); this file covers release-only decisions.
 
 ## 1. Confirm publication metadata
 
@@ -66,8 +68,8 @@ all files are in place:
 python scripts/render_all.py --manifest-only
 ```
 
-The expected release inventory is eleven 3840×2160 RGB PNGs, thirteen H.264
-`yuv420p` MP4s at 1920×1080 and 24 fps, and thirteen same-stem GIF previews.
+The expected release inventory is eleven 3840×2160 RGB PNGs, twelve H.264
+`yuv420p` MP4s at 1920×1080 and 24 fps, and twelve same-stem GIF previews.
 GIFs are generated only from the final MP4 masters at a maximum 960×540,
 approximately 12 fps, and infinite loop. Ensure that no `.part.mp4`,
 `.part.gif`, or temporary palette remains.

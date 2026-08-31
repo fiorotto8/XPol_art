@@ -10,6 +10,11 @@ release versions follow semantic versioning where applicable.
 
 - Redesigned the three statistical companion animations in the cinematic
   palette at 1920×1080 and 24 fps with deterministic, smoothly eased motion.
+- Routed draft and smoke renders to ignored temporary directories by default,
+  leaving `figures/`, `animations/`, and the release manifest production-only.
+- Simplified the GitHub issue forms and enabled blank issues.
+- Removed the byte-identical `photoelectron_emission` compatibility copies in
+  favor of the canonical `photoelectric_interactions` MP4/GIF pair.
 
 ### Fixed
 
@@ -18,6 +23,8 @@ release versions follow semantic versioning where applicable.
   move and nine-second accumulation plus three-second final hold.
 - Faded in the fitted modulation, EVPA axis, and detector-response
   interpretation without changing the samples, estimator, or physical model.
+- Made release verification enforce the documented 4K still and 1080p H.264
+  animation contracts instead of trusting self-consistent manifest dimensions.
 
 ## [1.0.0] - 2026-08-25
 
@@ -34,7 +41,7 @@ release versions follow semantic versioning where applicable.
   evolution, complementary direction-globe views, photoelectric interactions,
   the gas-cell orbit, statistical modulation buildup, polarization angle, and
   polarization degree.
-- Three complementary 1280×720 H.264 statistical animations showing progressive
+- Three complementary 1920×1080 H.264 statistical animations showing progressive
   track accumulation, polarization degree through amplitude, and polarization
   angle through phase from a top-down readout-plane view, with a
   destination-native reproducible renderer using the canonical oxygen binding

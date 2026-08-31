@@ -23,7 +23,7 @@ applies to the documentation and original rendered artwork. This includes:
 
 - `README.md`, `CONTRIBUTING.md`, `RELEASING.md`, `CHANGELOG.md`,
   `CrossSectionDescription.md`, `CITATION.cff`, and this scope document;
-- `docs/assets/`;
+- `docs/`;
 - `figures/`; and
 - `animations/`.
 
