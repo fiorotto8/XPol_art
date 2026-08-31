@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import inspect
+
+import numpy as np
+import pytest
+
+from scripts.render_all import _tracks_to_modulation_event_count
+from visualization.scenes import (
+    _resolve_accumulation_event_count,
+    accumulation_frame,
+    stable_reconstructed_stroke_indices,
+)
+
+
+def _production_counts() -> np.ndarray:
+    return np.asarray(
+        [
+            _tracks_to_modulation_event_count(index, 288, 2000)
+            for index in range(288)
+        ]
+    )
+
+
+def test_production_timeline_reveals_events_without_pre_hold_repeats() -> None:
+    counts = _production_counts()
+    np.testing.assert_array_equal(counts[:40], np.arange(1, 41))
+    assert counts[216] == 2000
+    assert np.all(np.diff(counts[:217]) > 0)
+
+    later_increments = np.diff(counts[39:217])
+    assert set(later_increments) == {11, 12}
+    assert int(np.ptp(later_increments)) == 1
+
+
+def test_production_timeline_has_exact_three_second_final_hold() -> None:
+    counts = _production_counts()
+    assert counts[215] < 2000
+    np.testing.assert_array_equal(counts[216:], np.full(72, 2000))
+
+
+@pytest.mark.parametrize("invalid", [0, 2001])
+def test_visible_event_count_override_rejects_out_of_range_values(invalid: int) -> None:
+    with pytest.raises(ValueError, match="visible_event_count"):
+        _resolve_accumulation_event_count(0.5, 2000, invalid)
+
+
+@pytest.mark.parametrize("invalid", [1.5, True, "17"])
+def test_visible_event_count_override_requires_an_integer(invalid: object) -> None:
+    with pytest.raises(TypeError, match="integer"):
+        _resolve_accumulation_event_count(0.5, 2000, invalid)  # type: ignore[arg-type]
+
+
+def test_visible_event_count_override_is_optional_and_exact() -> None:
+    parameter = inspect.signature(accumulation_frame).parameters["visible_event_count"]
+    assert parameter.default is None
+    assert _resolve_accumulation_event_count(0.0, 2000) == 1
+    assert _resolve_accumulation_event_count(1.0, 2000) == 2000
+    assert _resolve_accumulation_event_count(0.0, 2000, 317) == 317
+
+
+def test_reconstructed_stroke_selection_is_stable_and_bounded() -> None:
+    previous: set[int] = set()
+    for count in range(1, 2001):
+        selected = stable_reconstructed_stroke_indices(count, 2000)
+        current = set(selected.tolist())
+        assert previous <= current
+        assert len(current) <= 135
+        previous = current
+
+    np.testing.assert_array_equal(
+        stable_reconstructed_stroke_indices(40, 2000),
+        np.arange(40),
+    )
+    final = stable_reconstructed_stroke_indices(2000, 2000)
+    assert len(final) == 135
+    np.testing.assert_array_equal(
+        final,
+        stable_reconstructed_stroke_indices(2000, 2000),
+    )
