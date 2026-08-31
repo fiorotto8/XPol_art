@@ -105,7 +105,7 @@ All eleven production stills are 3840×2160 PNGs.
 | [Polarization degree through amplitude](figures/polarization_degree_amplitude.png) | Modulation amplitude as the polarization-degree observable |
 | [Hero illustration](figures/hero.png) | Astronomical source → gas detector → tracks → modulation → polarization |
 
-The nine cinematic production animations are 1920×1080 at 24 fps, encoded as
+The ten cinematic production animations are 1920×1080 at 24 fps, encoded as
 H.264 `yuv420p` with CRF 17 and web fast-start.
 
 | Animation | Duration | What it communicates |
@@ -115,6 +115,7 @@ H.264 `yuv420p` with CRF 17 and web fast-start.
 | [Polarized direction globe](animations/energy_evolution_direction_globe.mp4) | 9.0 s | Fixed-radius view whose two bright sectors identify favored directions |
 | [Unpolarized direction globe](animations/energy_evolution_direction_globe_unpolarized.mp4) | 9.0 s | Matching fixed-radius view with an azimuthally uniform bright band |
 | [Photoelectric interactions](animations/photoelectric_interactions.mp4) | 6.5 s | Entering photons, absorption vertices, and sampled electron tracks |
+| [Photoelectron emission](animations/photoelectron_emission.mp4) | 6.5 s | Compatibility release name for the same deterministic interaction sequence and tracked renderer |
 | [Gas-cell orbit](animations/gas_cell_orbit.mp4) | 5.0 s | Spatial orbit around the transparent polarimeter and readout geometry |
 | [Tracks to modulation](animations/tracks_to_modulation_animation.mp4) | 12.0 s | Slow accumulation, ideal-versus-blurred response, and a three-second final hold |
 | [Polarization angle](animations/polarization_angle_animation.mp4) | 5.5 s | EVPA rotation expressed through modulation phase |
@@ -124,6 +125,11 @@ Three complementary statistical animations use the same 1920×1080, 24 fps,
 H.264 `yuv420p` delivery contract and cinematic palette. They revisit angle,
 degree, and event accumulation from a clean top-down readout-plane view rather
 than duplicating the 3-D scenes.
+
+`photoelectric_interactions.mp4` and `photoelectron_emission.mp4` intentionally
+share one physics and scene implementation. The latter preserves the older
+public filename; both are rendered from the canonical `xpol_art` Sauter model
+with the same fixed event seed.
 
 | Companion animation | Duration | What it communicates |
 |---|---:|---|

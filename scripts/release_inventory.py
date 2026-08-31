@@ -17,12 +17,17 @@ STILL_NAMES = (
     "hero",
 )
 
+PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES = (
+    "photoelectric_interactions",
+    "photoelectron_emission",
+)
+
 CORE_ANIMATION_NAMES = (
     "energy_evolution",
     "energy_evolution_unpolarized",
     "energy_evolution_direction_globe",
     "energy_evolution_direction_globe_unpolarized",
-    "photoelectric_interactions",
+    *PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
     "gas_cell_orbit",
     "tracks_to_modulation_animation",
     "polarization_angle_animation",

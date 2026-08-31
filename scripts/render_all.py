@@ -63,6 +63,7 @@ from visualization.scenes import (  # noqa: E402
 from scripts.release_inventory import (  # noqa: E402
     ANIMATION_NAMES,
     CORE_RENDER_NAMES,
+    PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
     STILL_NAMES,
 )
 
@@ -341,7 +342,7 @@ def render_animation(name: str, quality: Quality) -> Path:
         frame_function = lambda p: _direction_globe_energy_frame(
             p, size, polarization=0.0
         )
-    elif name == "photoelectric_interactions":
+    elif name in PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES:
         seconds = 6.5
         data_interactions = make_interaction_events()
         frame_function = lambda p: photoelectric_interaction_frame(p, size=size, events=data_interactions)
@@ -530,11 +531,22 @@ def write_manifest() -> Path:
             "sampling": "canonical Sauter model with fixed deterministic latent events",
             "render_contract": "1920x1080, 24 fps, H.264 yuv420p",
         },
+        "photoelectric_interaction_sequence": {
+            "renderer": "visualization.scenes.photoelectric_interaction_frame",
+            "release_names": list(PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES),
+            "event_seed": 830,
+            "relationship": (
+                "photoelectron_emission is a compatibility release name for the "
+                "same deterministic interaction sequence"
+            ),
+        },
         "animation_timing_seconds": {
             "energy_evolution": 9.0,
             "energy_evolution_unpolarized": 9.0,
             "energy_evolution_direction_globe": 9.0,
             "energy_evolution_direction_globe_unpolarized": 9.0,
+            "photoelectric_interactions": 6.5,
+            "photoelectron_emission": 6.5,
             "tracks_to_modulation": {
                 "total": 12.0,
                 "accumulation": 9.0,

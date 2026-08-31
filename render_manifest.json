@@ -5,8 +5,8 @@
     "cinematic_set": "scripts/render_all.py --quality production",
     "companion_statistical_views": "scripts/render_companion_animations.py --quality production"
   },
-  "artifact_count": 23,
-  "artifact_bytes": 114944957,
+  "artifact_count": 24,
+  "artifact_bytes": 109490601,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -58,11 +58,22 @@
     "sampling": "canonical Sauter model with fixed deterministic latent events",
     "render_contract": "1920x1080, 24 fps, H.264 yuv420p"
   },
+  "photoelectric_interaction_sequence": {
+    "renderer": "visualization.scenes.photoelectric_interaction_frame",
+    "release_names": [
+      "photoelectric_interactions",
+      "photoelectron_emission"
+    ],
+    "event_seed": 830,
+    "relationship": "photoelectron_emission is a compatibility release name for the same deterministic interaction sequence"
+  },
   "animation_timing_seconds": {
     "energy_evolution": 9.0,
     "energy_evolution_unpolarized": 9.0,
     "energy_evolution_direction_globe": 9.0,
     "energy_evolution_direction_globe_unpolarized": 9.0,
+    "photoelectric_interactions": 6.5,
+    "photoelectron_emission": 6.5,
     "tracks_to_modulation": {
       "total": 12.0,
       "accumulation": 9.0,
@@ -84,10 +95,10 @@
     },
     {
       "path": "figures/cross_section_10kev.png",
-      "bytes": 7944172,
-      "sha256": "f2b7b44cb4c8c351242d9dfca549a41ad80c325b2601d0d5fbd2c648c7b69cc1",
-      "width": 3840,
-      "height": 2160
+      "bytes": 431303,
+      "sha256": "4a5f88b778c983c2844e13a76943335b4f434aba443a5546d85f03c1030c5503",
+      "width": 2560,
+      "height": 1440
     },
     {
       "path": "figures/cross_section_80kev.png",
@@ -238,6 +249,27 @@
     },
     {
       "path": "animations/photoelectric_interactions.mp4",
+      "bytes": 2058513,
+      "sha256": "f2c04d59d34a855ba389b4a4981323d34fda814eebe25e53634933ad1b27ec34",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "nb_frames": "156"
+          }
+        ],
+        "format": {
+          "duration": "6.500000"
+        }
+      }
+    },
+    {
+      "path": "animations/photoelectron_emission.mp4",
       "bytes": 2058513,
       "sha256": "f2c04d59d34a855ba389b4a4981323d34fda814eebe25e53634933ad1b27ec34",
       "media": {

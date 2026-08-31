@@ -14,6 +14,7 @@ from scripts.release_inventory import (
     COMPANION_ANIMATION_NAMES,
     CORE_ANIMATION_NAMES,
     CORE_RENDER_NAMES,
+    PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES,
     STILL_NAMES,
 )
 
@@ -37,6 +38,7 @@ EXPECTED_ARTIFACTS = {
     "animations/energy_evolution_direction_globe.mp4",
     "animations/energy_evolution_direction_globe_unpolarized.mp4",
     "animations/photoelectric_interactions.mp4",
+    "animations/photoelectron_emission.mp4",
     "animations/gas_cell_orbit.mp4",
     "animations/tracks_to_modulation_animation.mp4",
     "animations/polarization_angle_animation.mp4",
@@ -65,8 +67,12 @@ def test_release_version_is_consistent() -> None:
 
 def test_release_and_renderer_inventories_are_explicit() -> None:
     assert len(STILL_NAMES) == 11
-    assert len(CORE_ANIMATION_NAMES) == 9
+    assert len(CORE_ANIMATION_NAMES) == 10
     assert len(COMPANION_ANIMATION_NAMES) == 3
+    assert PHOTOELECTRIC_INTERACTION_ANIMATION_NAMES == (
+        "photoelectric_interactions",
+        "photoelectron_emission",
+    )
     assert not set(CORE_ANIMATION_NAMES) & set(COMPANION_ANIMATION_NAMES)
     assert ANIMATION_NAMES == CORE_ANIMATION_NAMES + COMPANION_ANIMATION_NAMES
     assert ALL_NAMES == STILL_NAMES + ANIMATION_NAMES
