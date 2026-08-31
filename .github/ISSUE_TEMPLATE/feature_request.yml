@@ -1,67 +1,28 @@
 name: Feature request
-description: Propose a scientifically grounded visual, physics, or workflow improvement
+description: Propose a visual, physics, documentation, or workflow improvement
 title: "[Feature] "
 labels: []
 body:
-  - type: checkboxes
-    id: preflight
+  - type: markdown
     attributes:
-      label: Preflight
-      options:
-        - label: I searched existing issues for a similar proposal.
-          required: true
+      value: Describe the outcome you would like; implementation details are optional.
 
-  - type: dropdown
-    id: area
+  - type: textarea
+    id: requested_change
     attributes:
-      label: Proposed area
-      options:
-        - Physics or sampling
-        - Scientific visualization
-        - Animation or camera language
-        - Detector-response explanation
-        - Rendering or release workflow
-        - Documentation
-        - Other
+      label: Requested change
+      description: Clearly describe the behavior, visual, or workflow you would like added or changed.
     validations:
       required: true
 
   - type: textarea
-    id: problem
+    id: motivation
     attributes:
-      label: Problem or communication need
-      description: What scientific idea, visual relationship, or workflow limitation is currently difficult to understand or use?
-    validations:
-      required: true
+      label: Motivation
+      description: Explain the problem this would solve or the scientific idea it would clarify.
 
   - type: textarea
-    id: proposal
+    id: context
     attributes:
-      label: Proposed approach
-      description: Describe the desired behavior or visual result without prescribing an implementation unless it matters.
-    validations:
-      required: true
-
-  - type: textarea
-    id: scientific_basis
-    attributes:
-      label: Scientific basis
-      description: Identify the relevant physics, convention, reference, or CrossSectionDescription.md section. Explain any proposed approximation.
-
-  - type: textarea
-    id: deliverables
-    attributes:
-      label: Expected deliverables
-      description: List affected stills, animations, tests, APIs, or documentation.
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Note other representations or workflows you considered and their tradeoffs.
-
-  - type: textarea
-    id: references
-    attributes:
-      label: References or examples
-      description: Add links, sketches, screenshots, or papers that clarify the proposal.
+      label: Additional context
+      description: Add references, sketches, alternatives, affected files, or relevant physics sections.

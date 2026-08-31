@@ -1,61 +1,17 @@
 name: Bug report
-description: Report incorrect physics, rendering, installation, or release artifacts
+description: Report a problem with the physics, rendering, installation, or release artifacts
 title: "[Bug] "
 labels: []
 body:
   - type: markdown
     attributes:
-      value: |
-        Thank you for reporting a problem. Please provide enough detail for the result to be reproduced from a source checkout.
-
-  - type: checkboxes
-    id: preflight
-    attributes:
-      label: Preflight
-      options:
-        - label: I searched existing issues for the same problem.
-          required: true
-        - label: I removed private data and machine-specific secrets from logs and screenshots.
-          required: true
-
-  - type: dropdown
-    id: area
-    attributes:
-      label: Affected area
-      options:
-        - Physics or sampling
-        - Coordinate or polarization convention
-        - Still rendering
-        - Animation rendering or encoding
-        - Release manifest or artifacts
-        - Installation or continuous integration
-        - Documentation
-        - Other
-    validations:
-      required: true
-
-  - type: input
-    id: revision
-    attributes:
-      label: Version or revision
-      description: Provide the release version, tag, or commit identifier.
-      placeholder: v1.0.0 or a commit hash
-    validations:
-      required: true
+      value: Thank you for reporting a problem. Include only the context needed to understand it.
 
   - type: textarea
-    id: environment
+    id: problem
     attributes:
-      label: Environment
-      description: Include OS/WSL version, Python, PyVista/VTK, Pillow, FFmpeg, GPU/renderer, and display backend when relevant.
-      placeholder: |
-        OS:
-        Python:
-        PyVista / VTK:
-        Pillow:
-        FFmpeg:
-        Renderer / GPU:
-        EGL, Xvfb, WSLg, or other display path:
+      label: Problem description
+      description: Clearly describe what is wrong, including any affected output.
     validations:
       required: true
 
@@ -63,37 +19,28 @@ body:
     id: steps
     attributes:
       label: Reproduction steps
-      description: Give the smallest complete command sequence and inputs that reproduce the problem.
-      placeholder: |
-        1. Install with ...
-        2. Run ...
-        3. Inspect ...
-    validations:
-      required: true
+      description: If available, provide the shortest commands or steps that reproduce the problem.
 
   - type: textarea
     id: expected
     attributes:
       label: Expected result
-    validations:
-      required: true
+      description: Describe what you expected to happen.
 
   - type: textarea
-    id: actual
+    id: environment
     attributes:
-      label: Actual result
-      description: Include the affected figure, animation timestamp, angle, energy, or manifest record when applicable.
-    validations:
-      required: true
+      label: Environment or version
+      description: Include the release or commit, OS, Python, VTK/PyVista, Pillow, FFmpeg, or renderer details that matter.
 
   - type: textarea
     id: evidence
     attributes:
-      label: Logs and visual evidence
-      description: Paste concise logs and drag in screenshots or frame extracts. Do not paste sensitive information.
+      label: Logs, screenshots, or affected files
+      description: Add concise logs, images, timestamps, or artifact paths. Remove private or sensitive information.
 
   - type: textarea
-    id: physics_reference
+    id: physics_context
     attributes:
-      label: Physics-source context
-      description: For a physics or convention report, identify the relevant section of CrossSectionDescription.md and explain the discrepancy.
+      label: Physics context
+      description: For a physics or convention problem, identify the relevant CrossSectionDescription.md section or equation.

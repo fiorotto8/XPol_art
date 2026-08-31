@@ -9,8 +9,10 @@ itself a finished visual deliverable.
 
 1. Read [CrossSectionDescription.md](CrossSectionDescription.md), the physics
    source of truth.
-2. Check existing issues, then use the bug or feature issue form when a change
-   would benefit from discussion.
+2. Check existing issues, then open a bug report, feature request, or blank
+   issue when a change would benefit from discussion. Only a clear problem
+   description or requested change is required; reproduction details,
+   environment, motivation, evidence, and physics context are optional.
 3. Keep each pull request focused. Separate physics changes, rendering changes,
    documentation changes, and large regenerated media when practical.
 
