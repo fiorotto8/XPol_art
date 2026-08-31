@@ -67,6 +67,45 @@ def test_companion_frame_and_timing_contracts() -> None:
     assert companions.track_event_count(1.0, 6000) == 6000
 
 
+def test_production_contract_is_cinematic_and_durations_are_preserved() -> None:
+    production = companions.QUALITIES["production"]
+
+    assert production.size == (1920, 1080)
+    assert production.fps == 24
+    assert companions._DURATION_SECONDS == {
+        "tracks_accumulation": 22.0,
+        "polarization_degree": 12.8,
+        "polarization_angle": 8.0,
+    }
+    assert {
+        name: companions._frame_count(name, production, smoke=False)
+        for name in companions.ANIMATION_NAMES
+    } == {
+        "tracks_accumulation": 528,
+        "polarization_degree": 307,
+        "polarization_angle": 192,
+    }
+
+
+def test_presentation_timelines_are_smooth_monotonic_and_deterministic() -> None:
+    progress = np.linspace(0.0, 1.0, 241)
+    counts = np.asarray(
+        [companions.track_event_count(float(value), 6000) for value in progress]
+    )
+    angles = np.asarray(
+        [companions.angle_evpa(float(value)) for value in progress]
+    )
+
+    assert counts[0] == 0
+    assert counts[-1] == 6000
+    assert np.all(np.diff(counts) >= 0)
+    assert angles[0] == 0.0
+    assert angles[-1] == pytest.approx(math.pi)
+    assert np.all(np.diff(angles) >= 0.0)
+    assert companions.angle_evpa(0.01) < 0.01 * math.pi
+    assert companions.angle_evpa(0.99) > 0.99 * math.pi
+
+
 def test_accumulation_hides_low_count_estimates_and_keeps_visible_tracks() -> None:
     data, phi = companions.make_track_data(80, seed=41)
     scene = companions.StatisticalScene(
@@ -119,8 +158,8 @@ def test_failed_staged_validation_preserves_existing_master(
         companions._finish_validated_video(
             FakeEncoder(),  # type: ignore[arg-type]
             master,
-            size=(1280, 720),
-            fps=30,
+            size=(1920, 1080),
+            fps=24,
             expected_frames=4,
         )
 

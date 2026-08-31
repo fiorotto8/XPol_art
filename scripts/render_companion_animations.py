@@ -8,7 +8,7 @@ remain in ``src/xpol_art``; the code below only keeps latent samples coherent,
 computes displayed finite-sample statistics, draws the artwork, and encodes
 frames.
 
-The three production outputs are 1280 x 720, 30 fps H.264 MP4 files:
+The three production outputs are 1920 x 1080, 24 fps H.264 MP4 files:
 
 ``tracks_accumulation.mp4``
     True microscopic photoelectron directions accumulate into an azimuthal
@@ -63,6 +63,7 @@ import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, FancyArrowPatch
 from numpy.typing import NDArray
 
@@ -134,7 +135,7 @@ class RenderQuality:
 
 QUALITIES: Final[dict[str, RenderQuality]] = {
     "draft": RenderQuality((960, 540), 15, 23, 0.28, 900),
-    "production": RenderQuality((1280, 720), 30, 17, 1.0, 2200),
+    "production": RenderQuality((1920, 1080), 24, 17, 1.0, 2800),
 }
 
 _DURATION_SECONDS: Final[dict[AnimationName, float]] = {
@@ -326,11 +327,11 @@ def degree_polarization(progress: float) -> float:
         return 0.0
     if progress < hold + sweep:
         t = (progress - hold) / sweep
-        return _smoothstep(t)
+        return _smootherstep(t)
     if progress <= 2.0 * hold + sweep:
         return 1.0
     t = (progress - (2.0 * hold + sweep)) / sweep
-    return 1.0 - _smoothstep(t)
+    return 1.0 - _smootherstep(t)
 
 
 def track_event_count(progress: float, event_count: int) -> int:
@@ -342,12 +343,19 @@ def track_event_count(progress: float, event_count: int) -> int:
         return 0
     if elapsed >= 18.0:
         return int(event_count)
-    return int(round(event_count * (elapsed - 1.0) / 17.0))
+    accumulation = _smootherstep((elapsed - 1.0) / 17.0)
+    return int(round(event_count * accumulation))
 
 
-def _smoothstep(value: float) -> float:
+def _smootherstep(value: float) -> float:
     value = float(np.clip(value, 0.0, 1.0))
-    return value * value * (3.0 - 2.0 * value)
+    return value**3 * (value * (6.0 * value - 15.0) + 10.0)
+
+
+def angle_evpa(progress: float) -> float:
+    """Ease one complete axial EVPA half-turn with zero endpoint velocity."""
+
+    return math.pi * _smootherstep(progress)
 
 
 def _hex_rgba(color: str, alpha: float) -> tuple[float, float, float, float]:
@@ -361,14 +369,14 @@ def _hex_rgba(color: str, alpha: float) -> tuple[float, float, float, float]:
 
 
 class StatisticalScene:
-    """Persistent Matplotlib composition shared by the three animations."""
+    """Persistent cinematic composition shared by the three animations."""
 
     def __init__(
         self,
         data: CompanionData,
         *,
-        size: tuple[int, int] = (1280, 720),
-        visible_event_limit: int = 2200,
+        size: tuple[int, int] = (1920, 1080),
+        visible_event_limit: int = 2800,
     ) -> None:
         self.data = data
         self.size = size
@@ -380,18 +388,37 @@ class StatisticalScene:
             facecolor=BACKGROUND,
         )
         self.canvas = FigureCanvasAgg(self.figure)
-        self.left = self.figure.add_axes([0.045, 0.125, 0.445, 0.745])
-        self.right = self.figure.add_axes([0.555, 0.155, 0.405, 0.675])
+
+        # A fixed, seed-stable star field ties the statistical views to the
+        # cinematic set without competing with the data marks.
+        backdrop = self.figure.add_axes([0.0, 0.0, 1.0, 1.0], zorder=0)
+        backdrop.set_xlim(0.0, 1.0)
+        backdrop.set_ylim(0.0, 1.0)
+        backdrop.axis("off")
+        rng = np.random.default_rng(20260831)
+        stars = rng.random((84, 2))
+        brightness = rng.uniform(0.08, 0.28, stars.shape[0])
+        backdrop.scatter(
+            stars[:, 0],
+            stars[:, 1],
+            s=rng.uniform(1.0, 4.0, stars.shape[0]),
+            color=ICE,
+            alpha=brightness,
+            linewidths=0.0,
+        )
+
+        self.left = self.figure.add_axes([0.055, 0.135, 0.445, 0.710], zorder=2)
+        self.right = self.figure.add_axes([0.585, 0.205, 0.355, 0.545], zorder=2)
 
         self.left.set_facecolor(BACKGROUND)
         self.left.set_aspect("equal")
-        self.left.set_xlim(-1.20, 1.20)
-        self.left.set_ylim(-1.20, 1.20)
+        self.left.set_xlim(-1.18, 1.18)
+        self.left.set_ylim(-1.18, 1.18)
         self.left.axis("off")
         self.left.add_patch(
-            Circle((0.0, 0.0), 1.02, fill=False, color=AXIS, lw=1.2, alpha=0.85)
+            Circle((0.0, 0.0), 1.03, fill=False, color=CYAN, lw=1.0, alpha=0.30)
         )
-        for radius, label in ((0.51, "90°"), (0.91, "180°")):
+        for radius in (0.52, 0.91):
             self.left.add_patch(
                 Circle(
                     (0.0, 0.0),
@@ -403,58 +430,87 @@ class StatisticalScene:
                     linestyle=(0, (2, 4)),
                 )
             )
-            self.left.text(
-                radius / math.sqrt(2.0),
-                radius / math.sqrt(2.0),
-                label,
-                color=MUTED,
-                fontsize=7.5,
-                alpha=0.72,
-                ha="center",
-                va="bottom",
-            )
         self.left.scatter(
-            [0.0], [0.0], s=34, facecolor=CYAN, edgecolor=ICE, linewidth=0.8, zorder=8
+            [0.0], [0.0], s=160, facecolor=CYAN, alpha=0.08, linewidth=0.0, zorder=7
         )
-        self.left.text(
-            0.03,
-            -0.025,
-            "beam axis",
-            color=MUTED,
-            fontsize=7.5,
-            ha="left",
-            va="top",
+        self.left.scatter(
+            [0.0],
+            [0.0],
+            s=28,
+            facecolor=WHITE,
+            edgecolor=CYAN,
+            linewidth=0.8,
+            zorder=8,
         )
 
-        self.strokes = LineCollection([], linewidths=0.72, capstyle="round", zorder=3)
+        self.strokes_glow = LineCollection(
+            [], linewidths=2.8, capstyle="round", zorder=2
+        )
+        self.left.add_collection(self.strokes_glow)
+        self.strokes = LineCollection([], linewidths=0.78, capstyle="round", zorder=4)
         self.left.add_collection(self.strokes)
+        self.density_glow = LineCollection(
+            [], linewidths=14.0, capstyle="round", zorder=2
+        )
+        self.left.add_collection(self.density_glow)
         self.density_ring = LineCollection(
-            [], linewidths=6.0, capstyle="round", zorder=2
+            [], linewidths=3.8, capstyle="round", zorder=3
         )
         self.left.add_collection(self.density_ring)
         self.evpa_artist: FancyArrowPatch | None = None
+        self.evpa_glow: FancyArrowPatch | None = None
+
+        connector = Line2D(
+            [0.485, 0.555],
+            [0.505, 0.505],
+            transform=self.figure.transFigure,
+            color=CYAN,
+            linewidth=1.0,
+            alpha=0.24,
+            linestyle=(0, (2, 5)),
+            zorder=1,
+        )
+        self.figure.add_artist(connector)
+        self.figure.text(
+            0.523,
+            0.505,
+            "›",
+            color=CYAN,
+            alpha=0.48,
+            fontsize=20,
+            ha="center",
+            va="center",
+        )
 
         self.title = self.figure.text(
-            0.048, 0.945, "", color=WHITE, fontsize=20, weight="medium"
+            0.056, 0.932, "", color=WHITE, fontsize=20, weight="medium"
         )
         self.subtitle = self.figure.text(
-            0.048, 0.900, "", color=MUTED, fontsize=10.5
+            0.056, 0.892, "", color=MUTED, fontsize=9.5
         )
         self.badge = self.figure.text(
-            0.948,
-            0.940,
+            0.944,
+            0.928,
             "",
             color=MAGENTA,
-            fontsize=13,
+            fontsize=16,
             ha="right",
             va="top",
         )
         self.left_caption = self.figure.text(
-            0.268,
-            0.072,
-            "READOUT-ALIGNED DIRECTION MAP  ·  symbolic radius encodes θ",
-            color=MUTED,
-            fontsize=8.4,
+            0.278,
+            0.090,
+            "READOUT DIRECTIONS",
+            color=CYAN,
+            fontsize=8.8,
+            ha="center",
+        )
+        self.right_caption = self.figure.text(
+            0.762,
+            0.135,
+            "AZIMUTH  φ",
+            color=CYAN,
+            fontsize=8.8,
             ha="center",
         )
         self._phi_curve = np.linspace(0.0, 2.0 * math.pi, 481)
@@ -485,7 +541,9 @@ class StatisticalScene:
             self._set_density_ring(phi)
         else:
             self.strokes.set_segments([])
+            self.strokes_glow.set_segments([])
             self.density_ring.set_segments([])
+            self.density_glow.set_segments([])
         if inferred_evpa and phi.size >= MIN_ESTIMATOR_EVENTS:
             m_hat, psi_hat = modulation_estimate(phi)
             inferred_polarization = min(
@@ -503,8 +561,8 @@ class StatisticalScene:
             shown_event_count=shown_event_count,
             expected_label=expected_label,
         )
-        self.title.set_text(title)
-        self.subtitle.set_text(subtitle)
+        self.title.set_text(title.upper())
+        self.subtitle.set_text(subtitle.upper())
         self.badge.set_text(badge)
 
     def _set_strokes(self, phi: FloatArray, indices: NDArray[np.int64]) -> None:
@@ -520,15 +578,19 @@ class StatisticalScene:
             axis=1,
         )
         self.strokes.set_segments(segments)
+        self.strokes_glow.set_segments(segments)
         theta_fraction = self.data.theta[indices] / math.pi
         cyan_rgb = np.asarray(_hex_rgba(CYAN, 1.0)[:3])
-        violet_rgb = np.asarray(_hex_rgba(VIOLET, 1.0)[:3])
+        amber_rgb = np.asarray(_hex_rgba(AMBER, 1.0)[:3])
         rgb = (
             (1.0 - theta_fraction[:, None]) * cyan_rgb[None, :]
-            + theta_fraction[:, None] * violet_rgb[None, :]
+            + theta_fraction[:, None] * amber_rgb[None, :]
         )
-        alpha = (0.18 + 0.26 * np.sin(self.data.theta[indices]) ** 2)[:, None]
+        alpha = (0.25 + 0.34 * np.sin(self.data.theta[indices]) ** 2)[:, None]
         self.strokes.set_colors(np.column_stack((rgb, alpha)))
+        self.strokes_glow.set_colors(
+            np.column_stack((rgb, np.full(indices.size, 0.035)))
+        )
 
     def _set_density_ring(self, phi: FloatArray) -> None:
         histogram, _ = np.histogram(phi, bins=self._histogram_edges, density=True)
@@ -550,14 +612,21 @@ class StatisticalScene:
         surface_rgb = np.asarray(_hex_rgba(MAGENTA, 1.0)[:3])
         colors = np.empty((segments.shape[0], 4), dtype=np.float64)
         colors[:, :3] = surface_rgb
-        colors[:, 3] = 0.01 + 0.88 * ring_density[:-1] ** 1.8
+        colors[:, 3] = 0.02 + 0.72 * ring_density[:-1] ** 1.8
         self.density_ring.set_segments(segments)
         self.density_ring.set_colors(colors)
+        glow_colors = colors.copy()
+        glow_colors[:, 3] *= 0.12
+        self.density_glow.set_segments(segments)
+        self.density_glow.set_colors(glow_colors)
 
     def _set_evpa(self, evpa_rad: float, polarization: float) -> None:
         if self.evpa_artist is not None:
             self.evpa_artist.remove()
             self.evpa_artist = None
+        if self.evpa_glow is not None:
+            self.evpa_glow.remove()
+            self.evpa_glow = None
         # At P=0, EVPA is physically undefined and intentionally absent.
         if polarization <= 1.0e-10:
             return
@@ -565,16 +634,27 @@ class StatisticalScene:
         direction = np.asarray((math.cos(evpa_rad), math.sin(evpa_rad)))
         start = -length * direction
         end = length * direction
+        self.evpa_glow = FancyArrowPatch(
+            start,
+            end,
+            arrowstyle="<|-|>",
+            mutation_scale=14.0,
+            color=MAGENTA,
+            lw=7.0,
+            alpha=0.10,
+            zorder=6,
+        )
         self.evpa_artist = FancyArrowPatch(
             start,
             end,
             arrowstyle="<|-|>",
-            mutation_scale=12.0,
+            mutation_scale=13.0,
             color=MAGENTA,
-            lw=1.8,
-            alpha=0.92,
+            lw=1.6,
+            alpha=0.88,
             zorder=7,
         )
+        self.left.add_patch(self.evpa_glow)
         self.left.add_patch(self.evpa_artist)
 
     def _set_histogram(
@@ -588,42 +668,19 @@ class StatisticalScene:
     ) -> None:
         axis = self.right
         axis.clear()
-        axis.set_facecolor(PANEL)
+        axis.set_facecolor(BACKGROUND)
         axis.set_xlim(0.0, 2.0 * math.pi)
         axis.set_xticks(np.linspace(0.0, 2.0 * math.pi, 5))
-        axis.set_xticklabels(("0°", "90°", "180°", "270°", "360°"))
+        axis.set_xticklabels(("0", "π/2", "π", "3π/2", "2π"))
         axis.set_yticks(())
-        axis.tick_params(colors=MUTED, length=0, labelsize=9)
+        axis.tick_params(colors=MUTED, length=0, labelsize=8.5, pad=8)
         for spine in axis.spines.values():
             spine.set_color(AXIS)
-            spine.set_alpha(0.75)
+            spine.set_alpha(0.50)
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
         axis.spines["left"].set_visible(False)
-        axis.grid(axis="x", color=AXIS, alpha=0.20, lw=0.7)
-        axis.set_xlabel(
-            "photoelectron azimuth φ projected onto the readout plane",
-            color=MUTED,
-            fontsize=9,
-        )
-
-        if phi.size:
-            counts, edges = np.histogram(phi, bins=self._histogram_edges, density=True)
-            axis.set_ylim(0.0, max(0.39, 1.08 * float(np.max(counts))))
-            axis.stairs(
-                counts,
-                edges,
-                fill=True,
-                color=CYAN,
-                alpha=0.18,
-                edgecolor=CYAN,
-                linewidth=1.15,
-                label="finite sample",
-            )
-            if phi.size >= MIN_ESTIMATOR_EVENTS:
-                m_hat, psi_hat = modulation_estimate(phi)
-        else:
-            axis.set_ylim(0.0, 0.39)
+        axis.grid(axis="x", color=AXIS, alpha=0.16, lw=0.65)
 
         expected = expected_azimuth_density(
             self._phi_curve,
@@ -631,60 +688,93 @@ class StatisticalScene:
             polarization=polarization,
             evpa_rad=evpa_rad,
         )
+        y_max = max(0.36, 1.10 * float(np.max(expected)))
+
+        if phi.size:
+            counts, edges = np.histogram(phi, bins=self._histogram_edges, density=True)
+            y_max = max(y_max, 1.10 * float(np.max(counts)))
+            axis.stairs(
+                counts,
+                edges,
+                fill=False,
+                color=AMBER,
+                alpha=0.08,
+                linewidth=6.0,
+            )
+            axis.stairs(
+                counts,
+                edges,
+                fill=True,
+                color=AMBER,
+                alpha=0.24,
+                edgecolor=AMBER,
+                linewidth=1.05,
+            )
+            if phi.size >= MIN_ESTIMATOR_EVENTS:
+                m_hat, psi_hat = modulation_estimate(phi)
+        axis.set_ylim(0.0, y_max)
+
         axis.plot(
             self._phi_curve,
             expected,
-            color=AMBER,
-            lw=2.0,
-            alpha=0.96,
-            label=expected_label,
+            color=CYAN,
+            lw=8.0,
+            alpha=0.08,
+        )
+        axis.plot(
+            self._phi_curve,
+            expected,
+            color=CYAN,
+            lw=1.8,
+            alpha=0.94,
         )
         if polarization > 1.0e-10:
-            for phase in (evpa_rad % (2.0 * math.pi), (evpa_rad + math.pi) % (2.0 * math.pi)):
-                axis.axvline(phase, color=MAGENTA, lw=0.9, alpha=0.35)
+            for phase in (
+                evpa_rad % (2.0 * math.pi),
+                (evpa_rad + math.pi) % (2.0 * math.pi),
+            ):
+                axis.axvline(phase, color=MAGENTA, lw=0.9, alpha=0.28)
 
         ensemble_m = self.data.ensemble_analyzing_power * polarization
-        heading = f"AZIMUTHAL DISTRIBUTION   ·   N = {shown_event_count:,}"
+        heading = f"N = {shown_event_count:,}"
         axis.set_title(
             heading,
             color=WHITE,
-            fontsize=12.5,
+            fontsize=12.0,
             loc="left",
-            y=1.075,
+            y=1.090,
             pad=0,
         )
         if phi.size >= MIN_ESTIMATOR_EVENTS:
-            statistics = f"M̂ = {m_hat:.3f}   ·   ensemble M = {ensemble_m:.3f}"
+            statistics = f"M̂ {m_hat:.3f}   ·   M∞ {ensemble_m:.3f}"
             if polarization > 1.0e-10:
-                statistics += f"   ·   ψ̂ = {math.degrees(psi_hat):.1f}°"
+                statistics += f"   ·   ψ̂ {math.degrees(psi_hat):.1f}°"
         elif phi.size:
             statistics = (
-                f"M̂ and ψ̂ withheld until N ≥ {MIN_ESTIMATOR_EVENTS}"
-                f"   ·   ensemble M = {ensemble_m:.3f}"
+                f"M̂, ψ̂ withheld until N ≥ {MIN_ESTIMATOR_EVENTS}"
+                f"   ·   M∞ {ensemble_m:.3f}"
             )
         else:
-            statistics = f"ensemble M = {ensemble_m:.3f}"
+            statistics = f"M∞ {ensemble_m:.3f}"
         axis.text(
             0.0,
-            1.018,
+            1.025,
             statistics,
             transform=axis.transAxes,
             color=MUTED,
-            fontsize=9.2,
+            fontsize=8.8,
             va="bottom",
         )
-        legend = axis.legend(
-            loc="upper right",
-            frameon=False,
-            fontsize=8.5,
-            labelcolor=MUTED,
-            handlelength=2.4,
+        axis.text(
+            1.0,
+            1.025,
+            f"EVENTS  ·  {expected_label.upper()}",
+            transform=axis.transAxes,
+            color=MUTED,
+            fontsize=7.8,
+            ha="right",
+            va="bottom",
         )
-        handles = getattr(legend, "legend_handles", None)
-        if handles is None:
-            handles = legend.legendHandles
-        for handle in handles:
-            handle.set_alpha(0.95)
 
     def frame(self) -> RGBFrame:
         self.canvas.draw()
@@ -699,7 +789,7 @@ def render_companion_frame(
     name: AnimationName,
     progress: float,
     *,
-    size: tuple[int, int] = (1280, 720),
+    size: tuple[int, int] = (1920, 1080),
     event_count: int | None = None,
 ) -> RGBFrame:
     """Render one independent RGB frame; useful for tests and still previews."""
@@ -712,13 +802,10 @@ def render_companion_frame(
         phi = master_phi[:shown]
         polarization = 1.0
         evpa_rad = 0.0
-        title = "From microscopic tracks to polarization"
-        subtitle = (
-            f"{data.photon_energy_keV:.1f} keV photon · oxygen K shell · "
-            "true initial directions, no detector blur"
-        )
-        badge = "STATISTICS BUILD THE SIGNAL"
-        expected_label = "intrinsic Sauter expectation"
+        title = "Tracks to polarization"
+        subtitle = f"{data.photon_energy_keV:.1f} keV · O K shell · intrinsic directions"
+        badge = f"N  {shown:,}"
+        expected_label = "Sauter expectation"
     else:
         count = 12_000 if event_count is None else event_count
         data = make_companion_data(count)
@@ -727,32 +814,30 @@ def render_companion_frame(
             polarization = degree_polarization(progress)
             evpa_rad = DEGREE_EVPA_RAD
             phi = degree_azimuths(data, polarization, evpa_rad)
-            title = "Polarization degree sets modulation amplitude"
+            title = "Polarization degree"
             if polarization <= 1.0e-10:
                 subtitle = (
-                    f"{data.photon_energy_keV:.1f} keV photon · unpolarized "
-                    "intrinsic ensemble · modulation phase undefined"
+                    f"{data.photon_energy_keV:.1f} keV · unpolarized · EVPA undefined"
                 )
             else:
                 subtitle = (
-                    f"{data.photon_energy_keV:.1f} keV photon · intrinsic emission · fixed EVPA "
-                    f"ψ = {math.degrees(evpa_rad):.0f}° · coherent event morph"
+                    f"{data.photon_energy_keV:.1f} keV · fixed EVPA "
+                    f"{math.degrees(evpa_rad):.0f}° · coherent events"
                 )
-            badge = f"P = {100.0 * polarization:3.0f}%"
+            badge = f"Pₗ  {100.0 * polarization:3.0f}%"
         elif name == "polarization_angle":
             polarization = 1.0
-            evpa_rad = math.pi * progress
+            evpa_rad = angle_evpa(progress)
             phi = angle_azimuths(data, evpa_rad)
-            title = "Polarization angle is modulation phase"
+            title = "Polarization angle"
             subtitle = (
-                f"{data.photon_energy_keV:.1f} keV photon · intrinsic emission · P = 100% · "
-                "one event population rotates rigidly"
+                f"{data.photon_energy_keV:.1f} keV · Pₗ 100% · coherent axial rotation"
             )
             degrees = math.degrees(evpa_rad)
-            badge = f"ψ = {degrees:5.1f}°" if degrees < 179.95 else "ψ = 180° ≡ 0°"
+            badge = f"ψ  {degrees:5.1f}°" if degrees < 179.95 else "ψ  180° ≡ 0°"
         else:
             raise KeyError(name)
-        expected_label = "intrinsic Sauter expectation"
+        expected_label = "Sauter expectation"
 
     scene = StatisticalScene(data, size=size)
     try:
@@ -892,45 +977,44 @@ def render_animation(
                 phi = master_phi[:shown]
                 polarization = 1.0
                 evpa_rad = 0.0
-                title = "From microscopic tracks to polarization"
+                title = "Tracks to polarization"
                 subtitle = (
-                    f"{data.photon_energy_keV:.1f} keV photon · oxygen K shell · "
-                    "true initial directions, no detector blur"
+                    f"{data.photon_energy_keV:.1f} keV · O K shell · "
+                    "intrinsic directions"
                 )
-                badge = "STATISTICS BUILD THE SIGNAL"
+                badge = f"N  {shown:,}"
             elif name == "polarization_degree":
                 shown = data.event_count
                 polarization = degree_polarization(progress)
                 evpa_rad = DEGREE_EVPA_RAD
                 phi = degree_azimuths(data, polarization, evpa_rad)
-                title = "Polarization degree sets modulation amplitude"
+                title = "Polarization degree"
                 if polarization <= 1.0e-10:
                     subtitle = (
-                        f"{data.photon_energy_keV:.1f} keV photon · unpolarized "
-                        "intrinsic ensemble · modulation phase undefined"
+                        f"{data.photon_energy_keV:.1f} keV · unpolarized · "
+                        "EVPA undefined"
                     )
                 else:
                     subtitle = (
-                        f"{data.photon_energy_keV:.1f} keV photon · "
-                        "intrinsic emission · fixed EVPA "
-                        f"ψ = {math.degrees(evpa_rad):.0f}° · coherent event morph"
+                        f"{data.photon_energy_keV:.1f} keV · fixed EVPA "
+                        f"{math.degrees(evpa_rad):.0f}° · coherent events"
                     )
-                badge = f"P = {100.0 * polarization:3.0f}%"
+                badge = f"Pₗ  {100.0 * polarization:3.0f}%"
             else:
                 shown = data.event_count
                 polarization = 1.0
-                evpa_rad = math.pi * progress
+                evpa_rad = angle_evpa(progress)
                 phi = angle_azimuths(data, evpa_rad)
-                title = "Polarization angle is modulation phase"
+                title = "Polarization angle"
                 subtitle = (
-                    f"{data.photon_energy_keV:.1f} keV photon · intrinsic emission · P = 100% · "
-                    "one event population rotates rigidly"
+                    f"{data.photon_energy_keV:.1f} keV · Pₗ 100% · "
+                    "coherent axial rotation"
                 )
                 degrees = math.degrees(evpa_rad)
                 badge = (
-                    f"ψ = {degrees:5.1f}°"
+                    f"ψ  {degrees:5.1f}°"
                     if degrees < 179.95
-                    else "ψ = 180° ≡ 0°"
+                    else "ψ  180° ≡ 0°"
                 )
 
             scene.update(
@@ -941,7 +1025,7 @@ def render_animation(
                 subtitle=subtitle,
                 badge=badge,
                 shown_event_count=shown,
-                expected_label="intrinsic Sauter expectation",
+                expected_label="Sauter expectation",
                 inferred_evpa=name == "tracks_accumulation",
             )
             encoder.write(scene.frame())

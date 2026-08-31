@@ -6,6 +6,11 @@ release versions follow semantic versioning where applicable.
 
 ## [Unreleased]
 
+### Changed
+
+- Redesigned the three statistical companion animations in the cinematic
+  palette at 1920×1080 and 24 fps with deterministic, smoothly eased motion.
+
 ### Fixed
 
 - Smoothed the tracks-to-modulation buildup with frame-indexed event reveals

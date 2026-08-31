@@ -6,7 +6,7 @@
     "companion_statistical_views": "scripts/render_companion_animations.py --quality production"
   },
   "artifact_count": 23,
-  "artifact_bytes": 114689128,
+  "artifact_bytes": 114944957,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -47,18 +47,16 @@
     "accumulation_response_note": "At 6 keV the 100%-polarized Sauter azimuth is essentially fully modulated; the declared Gaussian angular response reduces the reconstructed second harmonic to mu100=0.48. The displayed flat pedestal is a response decomposition, not an unpolarized photon population.",
     "angle_degree_mu100": 0.52,
     "companion_views": {
-      "copied_degree_and_angle_masters": "intrinsic Sauter statistics",
-      "copied_tracks_accumulation_master": "retains the predecessor renderer's 1.5 degree Gaussian three-dimensional direction blur before reconstructed phi",
-      "destination_native_renderer": "true microscopic initial directions; no detector blur"
+      "status": "native intrinsic-Sauter statistical views",
+      "tracks_accumulation": "true microscopic initial directions; no detector blur",
+      "degree_and_angle": "fixed latent events preserve identity during coherent amplitude and phase motion"
     }
   },
   "companion_master_provenance": {
-    "transfer": "the three 720p companion MP4s were copied without transcoding; the predecessor files were left untouched",
-    "legacy_binding_energy_keV": 0.529,
-    "legacy_tracks_reconstruction_blur_sigma_deg": 1.5,
-    "current_renderer_binding_energy_keV": 0.5431,
-    "absolute_analyzing_power_change_at_6keV": 2.9453600137e-07,
-    "note": "The legacy setting changes the displayed integrated Sauter analyzing power by less than 3e-7. The copied masters are scientifically equivalent at rendered precision; the destination-native generator uses the canonical oxygen value."
+    "generator": "scripts/render_companion_animations.py --quality production",
+    "binding_energy_keV": 0.5431,
+    "sampling": "canonical Sauter model with fixed deterministic latent events",
+    "render_contract": "1920x1080, 24 fps, H.264 yuv420p"
   },
   "animation_timing_seconds": {
     "energy_evolution": 9.0,
@@ -345,18 +343,18 @@
     },
     {
       "path": "animations/tracks_accumulation.mp4",
-      "bytes": 1537455,
-      "sha256": "9340c343bca1c71c0be7cc1c37a7f0d7e3900718005eddba4601924b90d91412",
+      "bytes": 1679516,
+      "sha256": "ab3162b4f12d8c97eb2d498d791de271ae125f5f0bb6599cc77344f7f938d9c0",
       "media": {
         "programs": [],
         "streams": [
           {
             "codec_name": "h264",
-            "width": 1280,
-            "height": 720,
+            "width": 1920,
+            "height": 1080,
             "pix_fmt": "yuv420p",
-            "r_frame_rate": "30/1",
-            "nb_frames": "660"
+            "r_frame_rate": "24/1",
+            "nb_frames": "528"
           }
         ],
         "format": {
@@ -366,39 +364,39 @@
     },
     {
       "path": "animations/polarization_degree.mp4",
-      "bytes": 4390537,
-      "sha256": "eea982fb61eef2a4cc988e5776240a84980b448889e40d2d320fc04f0062aeb7",
+      "bytes": 3806721,
+      "sha256": "82012d2444e44e267b2458bc2788bb04fbaf8d4df15d4deac685f8590650c22e",
       "media": {
         "programs": [],
         "streams": [
           {
             "codec_name": "h264",
-            "width": 1280,
-            "height": 720,
+            "width": 1920,
+            "height": 1080,
             "pix_fmt": "yuv420p",
-            "r_frame_rate": "30/1",
-            "nb_frames": "384"
+            "r_frame_rate": "24/1",
+            "nb_frames": "307"
           }
         ],
         "format": {
-          "duration": "12.800000"
+          "duration": "12.791667"
         }
       }
     },
     {
       "path": "animations/polarization_angle.mp4",
-      "bytes": 3097280,
-      "sha256": "f791fb5892921eaee05dcaa4f64c63343663c60617eb6e086e22eab3e7bb30f2",
+      "bytes": 3794864,
+      "sha256": "1b7a8722defc36dd8dfa5577a6ad442bf12dc68588ecb6927df21d6e53157b7c",
       "media": {
         "programs": [],
         "streams": [
           {
             "codec_name": "h264",
-            "width": 1280,
-            "height": 720,
+            "width": 1920,
+            "height": 1080,
             "pix_fmt": "yuv420p",
-            "r_frame_rate": "30/1",
-            "nb_frames": "240"
+            "r_frame_rate": "24/1",
+            "nb_frames": "192"
           }
         ],
         "format": {

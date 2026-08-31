@@ -514,31 +514,21 @@ def write_manifest() -> Path:
             ),
             "angle_degree_mu100": 0.52,
             "companion_views": {
-                "copied_degree_and_angle_masters": "intrinsic Sauter statistics",
-                "copied_tracks_accumulation_master": (
-                    "retains the predecessor renderer's 1.5 degree Gaussian "
-                    "three-dimensional direction blur before reconstructed phi"
-                ),
-                "destination_native_renderer": (
+                "status": "native intrinsic-Sauter statistical views",
+                "tracks_accumulation": (
                     "true microscopic initial directions; no detector blur"
+                ),
+                "degree_and_angle": (
+                    "fixed latent events preserve identity during coherent "
+                    "amplitude and phase motion"
                 ),
             },
         },
         "companion_master_provenance": {
-            "transfer": (
-                "the three 720p companion MP4s were copied without transcoding; "
-                "the predecessor files were left untouched"
-            ),
-            "legacy_binding_energy_keV": 0.529,
-            "legacy_tracks_reconstruction_blur_sigma_deg": 1.5,
-            "current_renderer_binding_energy_keV": 0.5431,
-            "absolute_analyzing_power_change_at_6keV": 2.9453600137e-7,
-            "note": (
-                "The legacy setting changes the displayed integrated Sauter "
-                "analyzing power by less than 3e-7. The copied masters are "
-                "scientifically equivalent at rendered precision; the "
-                "destination-native generator uses the canonical oxygen value."
-            ),
+            "generator": "scripts/render_companion_animations.py --quality production",
+            "binding_energy_keV": 0.5431,
+            "sampling": "canonical Sauter model with fixed deterministic latent events",
+            "render_contract": "1920x1080, 24 fps, H.264 yuv420p",
         },
         "animation_timing_seconds": {
             "energy_evolution": 9.0,

@@ -120,10 +120,10 @@ H.264 `yuv420p` with CRF 17 and web fast-start.
 | [Polarization angle](animations/polarization_angle_animation.mp4) | 5.5 s | EVPA rotation expressed through modulation phase |
 | [Polarization degree](animations/polarization_degree_animation.mp4) | 5.5 s | Polarization fraction expressed through modulation amplitude |
 
-Three complementary statistical animations are supplied at 1280×720 and
-30 fps as H.264 `yuv420p` masters. They intentionally revisit angle, degree,
-and event accumulation from a clean top-down readout-plane view rather than
-duplicating the cinematic 3-D scenes.
+Three complementary statistical animations use the same 1920×1080, 24 fps,
+H.264 `yuv420p` delivery contract and cinematic palette. They revisit angle,
+degree, and event accumulation from a clean top-down readout-plane view rather
+than duplicating the 3-D scenes.
 
 | Companion animation | Duration | What it communicates |
 |---|---:|---|
@@ -131,11 +131,11 @@ duplicating the cinematic 3-D scenes.
 | [Polarization degree](animations/polarization_degree.mp4) | 12.8 s | The direction population changes modulation amplitude at fixed EVPA |
 | [Polarization angle](animations/polarization_angle.mp4) | 8.0 s | The readout-plane EVPA rotates together with the two-fold modulation phase |
 
-The copied degree and angle companions isolate the intrinsic Sauter
-statistics. The copied accumulation master retains its original small 1.5°
-three-dimensional reconstruction blur; it is not the declared detector
-`mu100` response used elsewhere. The destination-native companion renderer
-uses true initial directions without that legacy blur for future rerenders.
+The native companion renderer isolates intrinsic Sauter statistics, uses the
+canonical oxygen K-shell binding energy, and keeps event identity fixed during
+degree and angle motion. Track accumulation uses true initial directions with
+no detector blur; it is separate from the declared detector `mu100` response
+used elsewhere.
 For the explicit comparison between a nearly fully modulated ideal beam and
 the response-equivalent flat pedestal introduced by limited angular
 resolution, use the cinematic
@@ -307,7 +307,7 @@ scripts/render_all.py     still/animation orchestration and manifest writer
 scripts/render_companion_animations.py  top-down statistical animation renderer
 scripts/verify_release.py independent release-artifact verifier
 figures/                  eleven 4K still deliverables
-animations/               nine 1080p and three 720p MP4 masters
+animations/               twelve 1080p MP4 masters
 render_manifest.json      assumptions, output inventory, SHA-256 checksums
 ```
 
