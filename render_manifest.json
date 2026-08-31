@@ -20,7 +20,7 @@
     "bayer_scale": 5
   },
   "artifact_count": 37,
-  "artifact_bytes": 176267860,
+  "artifact_bytes": 183781431,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -109,10 +109,10 @@
     },
     {
       "path": "figures/cross_section_10kev.png",
-      "bytes": 431303,
-      "sha256": "4a5f88b778c983c2844e13a76943335b4f434aba443a5546d85f03c1030c5503",
-      "width": 2560,
-      "height": 1440
+      "bytes": 7944874,
+      "sha256": "63e3bbffd5054cf948d1c03e598dcd473d981655e65275eb3e963f0de6d131ee",
+      "width": 3840,
+      "height": 2160
     },
     {
       "path": "figures/cross_section_80kev.png",
