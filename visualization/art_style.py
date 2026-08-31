@@ -468,7 +468,8 @@ def draw_text(
     alpha: int = 255,
 ) -> np.ndarray:
     canvas = Image.fromarray(image, "RGB").convert("RGBA")
-    draw = ImageDraw.Draw(canvas)
+    text_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(text_layer)
     font = ImageFont.truetype(FONT_MEDIUM if weight == "medium" else FONT_REGULAR, size=size)
     rgba = tuple(hex_rgb(color).astype(int).tolist()) + (int(alpha),)
     if tracking <= 0:
@@ -484,7 +485,7 @@ def draw_text(
         for char, width in zip(text, widths):
             draw.text((x, y), char, font=font, fill=rgba, anchor="la")
             x += width + tracking
-    return np.asarray(canvas.convert("RGB"))
+    return np.asarray(Image.alpha_composite(canvas, text_layer).convert("RGB"))
 
 
 def draw_line_2d(

@@ -83,6 +83,8 @@ ACCUMULATION_PHOTON_ENERGY_KEV = 6.0
 ACCUMULATION_POLARIZATION = 1.0
 ACCUMULATION_EVPA_RAD = math.radians(34.0)
 ACCUMULATION_MU100 = 0.48
+ACCUMULATION_INFERENCE_START_COUNT = 18
+ACCUMULATION_INFERENCE_FULL_COUNT = 260
 COLORMAP = LinearSegmentedColormap.from_list(
     "xpol_energy_direction", [VIOLET, CYAN, "#78f4d0", AMBER]
 )
@@ -1429,6 +1431,18 @@ def stable_reconstructed_stroke_indices(
     return selected[selected < visible_event_count]
 
 
+def _accumulation_inference_opacity(visible_event_count: int) -> float:
+    """Fade the existing inference artwork in without changing its values."""
+
+    phase = (
+        visible_event_count - ACCUMULATION_INFERENCE_START_COUNT
+    ) / (
+        ACCUMULATION_INFERENCE_FULL_COUNT
+        - ACCUMULATION_INFERENCE_START_COUNT
+    )
+    return ease(phase)
+
+
 def accumulation_frame(
     progress: float,
     *,
@@ -1498,7 +1512,8 @@ def accumulation_frame(
     u_hat = 2.0 * float(np.mean(np.sin(2.0 * data.phis[:count])))
     fit_amplitude = min(math.hypot(q_hat, u_hat), 0.95)
     fit_evpa = 0.5 * math.atan2(u_hat, q_hat)
-    if count >= 18:
+    inference_opacity = _accumulation_inference_opacity(count)
+    if inference_opacity > 0.0:
         fitted = modulation_ring_points(
             modulation_center,
             1.38,
@@ -1512,7 +1527,7 @@ def accumulation_frame(
             fitted,
             0.018,
             CYAN,
-            opacity=float(np.clip((count - 18) / 55.0, 0.18, 0.86)),
+            opacity=0.86 * inference_opacity,
         )
         evpa_direction = np.array((math.cos(fit_evpa), 0.0, math.sin(fit_evpa)))
         add_arrow(
@@ -1521,7 +1536,7 @@ def accumulation_frame(
             evpa_direction,
             1.85,
             MAGENTA,
-            opacity=0.80,
+            opacity=0.80 * inference_opacity,
             shaft_radius=0.013,
         )
         add_arrow(
@@ -1530,7 +1545,7 @@ def accumulation_frame(
             -evpa_direction,
             1.85,
             MAGENTA,
-            opacity=0.80,
+            opacity=0.80 * inference_opacity,
             shaft_radius=0.013,
         )
 
@@ -1595,6 +1610,7 @@ def accumulation_frame(
             (int(0.055 * width), int(0.943 * height)),
             max(14, int(height * 0.018)),
             CYAN,
+            alpha=int(round(255 * inference_opacity)),
         )
         image = draw_text(
             image,
@@ -1602,6 +1618,7 @@ def accumulation_frame(
             (int(0.055 * width), int(0.971 * height)),
             max(13, int(height * 0.016)),
             VIOLET,
+            alpha=int(round(255 * inference_opacity)),
         )
     width, height = size
     histogram_bottom = int(0.955 * height)
@@ -1621,6 +1638,7 @@ def accumulation_frame(
         explain_angular_response=True,
         response_amplitude=ACCUMULATION_MU100,
         response_evpa_rad=ACCUMULATION_EVPA_RAD,
+        inference_opacity=inference_opacity,
         panel_alpha=184,
         supersample=2,
     )

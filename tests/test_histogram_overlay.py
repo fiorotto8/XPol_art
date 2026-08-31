@@ -229,3 +229,58 @@ def test_compositor_forwards_response_explanation_and_validates_sources() -> Non
             fit_evpa_rad=0.2,
             explain_angular_response=1,  # type: ignore[arg-type]
         )
+
+
+def test_inference_opacity_fades_only_supplied_interpretation() -> None:
+    phis = np.linspace(0.0, 2.0 * math.pi, 480, endpoint=False)
+    original = phis.copy()
+    hidden = np.asarray(
+        render_azimuth_histogram_panel(
+            phis,
+            size=(860, 320),
+            bins=24,
+            explain_angular_response=True,
+            response_amplitude=0.48,
+            response_evpa_rad=0.3,
+            inference_opacity=0.0,
+            supersample=1,
+        )
+    )
+    visible = np.asarray(
+        render_azimuth_histogram_panel(
+            phis,
+            size=(860, 320),
+            bins=24,
+            explain_angular_response=True,
+            response_amplitude=0.48,
+            response_evpa_rad=0.3,
+            inference_opacity=1.0,
+            supersample=1,
+        )
+    )
+    black = Image.new("RGBA", (860, 320), (0, 0, 0, 255))
+    hidden_composite = np.asarray(
+        Image.alpha_composite(black, Image.fromarray(hidden, "RGBA"))
+    )
+
+    np.testing.assert_array_equal(phis, original)
+    hidden_magenta = (
+        (hidden_composite[..., 0] > 225)
+        & (hidden_composite[..., 1] < 140)
+        & (hidden_composite[..., 2] > 170)
+    )
+    visible_magenta = (
+        (visible[..., 0] > 225)
+        & (visible[..., 1] < 140)
+        & (visible[..., 2] > 170)
+        & (visible[..., 3] > 180)
+    )
+    assert np.count_nonzero(hidden_magenta) == 0
+    assert np.count_nonzero(visible_magenta) > 100
+
+    for invalid in (-0.01, 1.01, math.inf):
+        with pytest.raises(ValueError, match="inference_opacity"):
+            render_azimuth_histogram_panel(
+                phis,
+                inference_opacity=invalid,
+            )

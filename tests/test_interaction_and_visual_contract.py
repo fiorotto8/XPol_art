@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from visualization.art_style import track_polyline
+from visualization.art_style import draw_text, track_polyline
 from xpol_art import (
     OXYGEN_K_BINDING_KEV,
     gaussian_angular_resolution_sigma,
@@ -52,3 +52,14 @@ def test_stylized_track_preserves_true_initial_tangent() -> None:
 def test_zero_mu100_is_explicitly_unsupported_by_gaussian_response() -> None:
     with pytest.raises(ValueError, match=r"\(0, 1\]"):
         gaussian_angular_resolution_sigma(5.0, 0.0)
+
+
+def test_text_alpha_is_composited_before_returning_rgb() -> None:
+    background = np.zeros((120, 360, 3), dtype=np.uint8)
+    hidden = draw_text(background, "inference", (20, 60), 32, alpha=0)
+    half = draw_text(background, "inference", (20, 60), 32, alpha=128)
+    full = draw_text(background, "inference", (20, 60), 32, alpha=255)
+
+    np.testing.assert_array_equal(hidden, background)
+    assert np.count_nonzero(half) > 0
+    assert np.max(half) < np.max(full)

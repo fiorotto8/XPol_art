@@ -61,9 +61,10 @@ def _validate_render_inputs(
     explain_angular_response: bool,
     response_amplitude: float | None,
     response_evpa_rad: float | None,
+    inference_opacity: float,
     panel_alpha: int,
     supersample: int,
-) -> tuple[int, int, float]:
+) -> tuple[int, int, float, float]:
     if len(size) != 2:
         raise ValueError("size must be a (width, height) pair")
     width, height = size
@@ -113,6 +114,12 @@ def _validate_render_inputs(
                 "angular-response explanation requires either the supplied fit "
                 "pair or the response pair, but not both"
             )
+    inference_opacity = float(inference_opacity)
+    if (
+        not math.isfinite(inference_opacity)
+        or not 0.0 <= inference_opacity <= 1.0
+    ):
+        raise ValueError("inference_opacity must lie in [0, 1]")
     if isinstance(panel_alpha, bool) or not isinstance(panel_alpha, int):
         raise TypeError("panel_alpha must be an integer")
     if not 0 <= panel_alpha <= 255:
@@ -121,7 +128,7 @@ def _validate_render_inputs(
         raise TypeError("supersample must be an integer")
     if not 1 <= supersample <= 4:
         raise ValueError("supersample must lie in [1, 4]")
-    return width, height, progress
+    return width, height, progress, inference_opacity
 
 
 def _draw_centered_text(
@@ -189,6 +196,7 @@ def render_azimuth_histogram_panel(
     explain_angular_response: bool = False,
     response_amplitude: float | None = None,
     response_evpa_rad: float | None = None,
+    inference_opacity: float = 1.0,
     panel_alpha: int = 198,
     supersample: int = 2,
 ) -> Image.Image:
@@ -208,9 +216,12 @@ def render_azimuth_histogram_panel(
     100%-modulated reference and the uniform pedestal in the identity
     ``1 + A cos(2 phi) = (1 - A) + A [1 + cos(2 phi)]``.  All response values
     are declarations supplied by the caller; no detector response is inferred.
+
+    ``inference_opacity`` fades only the supplied fit/response interpretation.
+    Histogram samples, normalization, and curve parameters are unchanged.
     """
 
-    width, height, progress = _validate_render_inputs(
+    width, height, progress, inference_opacity = _validate_render_inputs(
         size,
         progress,
         bins,
@@ -219,6 +230,7 @@ def render_azimuth_histogram_panel(
         explain_angular_response,
         response_amplitude,
         response_evpa_rad,
+        inference_opacity,
         panel_alpha,
         supersample,
     )
@@ -243,6 +255,9 @@ def render_azimuth_histogram_panel(
 
     def sx(value: float) -> int:
         return int(round(value * scale))
+
+    def inference_alpha(value: int) -> int:
+        return int(round(value * inference_opacity))
 
     corner = sx(min(width, height) * 0.055)
     inset = sx(max(2.0, min(width, height) * 0.008))
@@ -296,12 +311,12 @@ def render_azimuth_histogram_panel(
         pedestal_draw = ImageDraw.Draw(pedestal_layer, "RGBA")
         pedestal_draw.rectangle(
             (plot_left, pedestal_y, plot_right, plot_bottom),
-            fill=(*_PEDESTAL_RGB, 34),
+            fill=(*_PEDESTAL_RGB, inference_alpha(34)),
         )
         _draw_dashed_polyline(
             pedestal_draw,
             [(plot_left, pedestal_y), (plot_right, pedestal_y)],
-            fill=(*_PEDESTAL_RGB, 164),
+            fill=(*_PEDESTAL_RGB, inference_alpha(164)),
             width=max(1, sx(1.0)),
             dash=max(2.0, sx(5.0)),
             gap=max(2.0, sx(4.0)),
@@ -384,7 +399,7 @@ def render_azimuth_histogram_panel(
             _draw_dashed_polyline(
                 draw,
                 ideal_points,
-                fill=(*_MAGENTA_RGB, 238),
+                fill=(*_MAGENTA_RGB, inference_alpha(238)),
                 width=max(2, sx(1.45)),
                 dash=max(3.0, sx(7.0)),
                 gap=max(2.0, sx(4.0)),
@@ -393,7 +408,7 @@ def render_azimuth_histogram_panel(
         glow_draw = ImageDraw.Draw(line_glow, "RGBA")
         glow_draw.line(
             fit_points,
-            fill=(*_CYAN_RGB, 174),
+            fill=(*_CYAN_RGB, inference_alpha(174)),
             width=max(2, sx(3.4)),
             joint="curve",
         )
@@ -404,7 +419,7 @@ def render_azimuth_histogram_panel(
         draw = ImageDraw.Draw(canvas, "RGBA")
         draw.line(
             fit_points,
-            fill=(*_CYAN_RGB, 242),
+            fill=(*_CYAN_RGB, inference_alpha(242)),
             width=max(2, sx(1.6)),
             joint="curve",
         )
@@ -451,7 +466,7 @@ def render_azimuth_histogram_panel(
                 _draw_dashed_polyline(
                     draw,
                     [(line_left, legend_y), (line_right, legend_y)],
-                    fill=(*color, 224),
+                    fill=(*color, inference_alpha(224)),
                     width=max(1, sx(1.2)),
                     dash=max(2.0, sx(4.0)),
                     gap=max(1.5, sx(2.5)),
@@ -459,14 +474,14 @@ def render_azimuth_histogram_panel(
             else:
                 draw.line(
                     (line_left, legend_y, line_right, legend_y),
-                    fill=(*color, 232),
+                    fill=(*color, inference_alpha(232)),
                     width=max(1, sx(1.4)),
                 )
             draw.text(
                 (line_right + label_gap, legend_y),
                 label,
                 font=legend_font,
-                fill=(*color, 224),
+                fill=(*color, inference_alpha(224)),
                 anchor="lm",
             )
 
@@ -487,6 +502,7 @@ def composite_azimuth_histogram_overlay(
     explain_angular_response: bool = False,
     response_amplitude: float | None = None,
     response_evpa_rad: float | None = None,
+    inference_opacity: float = 1.0,
     panel_alpha: int = 198,
     supersample: int = 2,
 ) -> Image.Image | NDArray[np.uint8]:
@@ -528,6 +544,7 @@ def composite_azimuth_histogram_overlay(
         explain_angular_response=explain_angular_response,
         response_amplitude=response_amplitude,
         response_evpa_rad=response_evpa_rad,
+        inference_opacity=inference_opacity,
         panel_alpha=panel_alpha,
         supersample=supersample,
     )

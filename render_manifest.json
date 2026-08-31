@@ -6,7 +6,7 @@
     "companion_statistical_views": "scripts/render_companion_animations.py --quality production"
   },
   "artifact_count": 23,
-  "artifact_bytes": 114698843,
+  "artifact_bytes": 114689128,
   "creator": {
     "name": "Davide Fiorina",
     "orcid": "https://orcid.org/0000-0002-7104-257X",
@@ -282,8 +282,8 @@
     },
     {
       "path": "animations/tracks_to_modulation_animation.mp4",
-      "bytes": 2721799,
-      "sha256": "778af838beb2ef6585ba4e2c7ec72ea177da73d3011989767f11e976f940ebe5",
+      "bytes": 2712084,
+      "sha256": "3e08e103a17905a28dd4e882b2ffeafa787dabcec4aa3e3a1ee81f2bb0b31011",
       "media": {
         "programs": [],
         "streams": [

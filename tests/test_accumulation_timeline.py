@@ -7,6 +7,9 @@ import pytest
 
 from scripts.render_all import _tracks_to_modulation_event_count
 from visualization.scenes import (
+    ACCUMULATION_INFERENCE_FULL_COUNT,
+    ACCUMULATION_INFERENCE_START_COUNT,
+    _accumulation_inference_opacity,
     _resolve_accumulation_event_count,
     accumulation_frame,
     stable_reconstructed_stroke_indices,
@@ -78,3 +81,16 @@ def test_reconstructed_stroke_selection_is_stable_and_bounded() -> None:
         final,
         stable_reconstructed_stroke_indices(2000, 2000),
     )
+
+
+def test_inference_reveal_is_smooth_monotonic_and_presentation_only() -> None:
+    counts = np.arange(1, 2001)
+    opacity = np.asarray(
+        [_accumulation_inference_opacity(int(count)) for count in counts]
+    )
+
+    assert opacity[ACCUMULATION_INFERENCE_START_COUNT - 1] == 0.0
+    assert 0.0 < opacity[ACCUMULATION_INFERENCE_START_COUNT] < 0.001
+    assert opacity[ACCUMULATION_INFERENCE_FULL_COUNT - 1] == 1.0
+    assert np.all(np.diff(opacity) >= 0.0)
+    assert np.all((0.0 <= opacity) & (opacity <= 1.0))

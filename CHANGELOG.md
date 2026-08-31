@@ -11,6 +11,8 @@ release versions follow semantic versioning where applicable.
 - Smoothed the tracks-to-modulation buildup with frame-indexed event reveals
   and a stable reconstructed-stroke subset while preserving its eased camera
   move and nine-second accumulation plus three-second final hold.
+- Faded in the fitted modulation, EVPA axis, and detector-response
+  interpretation without changing the samples, estimator, or physical model.
 
 ## [1.0.0] - 2026-08-25
 
