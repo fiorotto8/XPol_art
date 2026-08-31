@@ -10,6 +10,7 @@ import math
 import sys
 from dataclasses import dataclass
 from functools import lru_cache
+from numbers import Integral
 from pathlib import Path
 from typing import Callable
 
@@ -1365,19 +1366,84 @@ def _running_observed_ring(
     )
 
 
+def _resolve_accumulation_event_count(
+    progress: float,
+    total_event_count: int,
+    visible_event_count: int | None = None,
+) -> int:
+    """Resolve the visible prefix without coupling an explicit count to easing."""
+
+    if total_event_count < 1:
+        raise ValueError("accumulation data must contain at least one event")
+    if visible_event_count is not None:
+        if isinstance(visible_event_count, bool) or not isinstance(
+            visible_event_count, Integral
+        ):
+            raise TypeError("visible_event_count must be an integer or None")
+        count = int(visible_event_count)
+        if not 1 <= count <= total_event_count:
+            raise ValueError(
+                f"visible_event_count must be in [1, {total_event_count}]"
+            )
+        return count
+
+    progress = float(np.clip(progress, 0.0, 1.0))
+    if progress < 0.52:
+        return 1 + int(39 * ease(progress / 0.52))
+    return 40 + int(
+        (total_event_count - 40) * ease((progress - 0.52) / 0.48)
+    )
+
+
+def stable_reconstructed_stroke_indices(
+    visible_event_count: int,
+    total_event_count: int,
+    *,
+    limit: int = 135,
+    dense_prefix: int = 40,
+) -> np.ndarray:
+    """Return a fixed, nested subset of reconstructed-event indices."""
+
+    if not 0 <= visible_event_count <= total_event_count:
+        raise ValueError("visible_event_count must be within the event collection")
+    if total_event_count < 1:
+        raise ValueError("total_event_count must be positive")
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    if dense_prefix < 0:
+        raise ValueError("dense_prefix must be non-negative")
+
+    if total_event_count <= limit:
+        selected = np.arange(total_event_count, dtype=int)
+    else:
+        prefix_count = min(dense_prefix, limit)
+        prefix = np.arange(prefix_count, dtype=int)
+        remaining = limit - prefix_count
+        tail = np.linspace(
+            prefix_count,
+            total_event_count - 1,
+            num=remaining,
+            dtype=int,
+        )
+        selected = np.concatenate((prefix, tail))
+    return selected[selected < visible_event_count]
+
+
 def accumulation_frame(
     progress: float,
     *,
     size: tuple[int, int] = (1920, 1080),
     data: AccumulationData | None = None,
+    visible_event_count: int | None = None,
     annotate: bool = True,
 ) -> np.ndarray:
     data = make_accumulation_data() if data is None else data
     progress = float(np.clip(progress, 0.0, 1.0))
-    if progress < 0.52:
-        count = 1 + int(39 * ease(progress / 0.52))
-    else:
-        count = 40 + int((len(data.phis) - 40) * ease((progress - 0.52) / 0.48))
+    count = _resolve_accumulation_event_count(
+        progress,
+        len(data.phis),
+        visible_event_count,
+    )
     count = int(np.clip(count, 1, len(data.phis)))
 
     camera = (0.0, -17.8, 3.9 - 0.9 * ease(progress))
@@ -1403,11 +1469,10 @@ def accumulation_frame(
         add_sphere(plotter, path[0], 0.045, WHITE, opacity=alpha)
         add_tube(plotter, path, 0.017, AMBER, opacity=alpha)
 
-    # Every reconstructed event contributes an axial stroke.  At small N each
-    # event remains distinct; later, a density field is allowed to emerge.
+    # A fixed subset contributes axial strokes. At small N each event remains
+    # distinct; later strokes only appear and never get replaced as N changes.
     reconstruction_center = np.array((-0.75, 0.0, 0.0))
-    stride = max(1, count // 115)
-    shown = np.arange(0, count, stride, dtype=int)[-135:]
+    shown = stable_reconstructed_stroke_indices(count, len(data.phis))
     for index in shown:
         phi = float(data.phis[index])
         direction = np.array((math.cos(phi), 0.0, math.sin(phi)))

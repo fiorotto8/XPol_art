@@ -69,6 +69,9 @@ from scripts.release_inventory import (  # noqa: E402
 
 FIGURES = ROOT / "figures"
 ANIMATIONS = ROOT / "animations"
+TRACKS_TO_MODULATION_SECONDS = 12.0
+TRACKS_TO_MODULATION_ACCUMULATION_SECONDS = 9.0
+TRACKS_TO_MODULATION_SINGLE_EVENT_FRAMES = 40
 
 
 def project_version() -> str:
@@ -98,6 +101,50 @@ def _frame_count(seconds: float, quality: Quality) -> int:
 
 def _progress(index: int, frame_count: int) -> float:
     return index / max(frame_count - 1, 1)
+
+
+def _tracks_to_modulation_event_count(
+    frame_index: int,
+    frame_count: int,
+    total_event_count: int,
+) -> int:
+    """Map a rendered frame directly to a monotonic visible event count."""
+
+    if frame_count < 2:
+        raise ValueError("frame_count must be at least two")
+    if not 0 <= frame_index < frame_count:
+        raise ValueError("frame_index must be within the animation")
+    if total_event_count < 1:
+        raise ValueError("total_event_count must be positive")
+
+    hold_start = int(
+        round(
+            frame_count
+            * TRACKS_TO_MODULATION_ACCUMULATION_SECONDS
+            / TRACKS_TO_MODULATION_SECONDS
+        )
+    )
+    hold_start = int(np.clip(hold_start, 1, frame_count - 1))
+    if frame_index >= hold_start:
+        return total_event_count
+
+    single_event_frames = int(
+        round(
+            TRACKS_TO_MODULATION_SINGLE_EVENT_FRAMES
+            * hold_start
+            / 216
+        )
+    )
+    single_event_frames = int(np.clip(single_event_frames, 1, hold_start))
+    if frame_index < single_event_frames:
+        return min(frame_index + 1, total_event_count)
+
+    initial_count = min(single_event_frames, total_event_count)
+    later_step = frame_index - (single_event_frames - 1)
+    later_steps = hold_start - (single_event_frames - 1)
+    return initial_count + (
+        (total_event_count - initial_count) * later_step // later_steps
+    )
 
 
 class RawVideoEncoder:
@@ -305,13 +352,9 @@ def render_animation(name: str, quality: Quality) -> Path:
             orbit=0.18 * math.sin(2.0 * math.pi * p),
         )
     elif name == "tracks_to_modulation_animation":
-        seconds = 12.0
+        seconds = TRACKS_TO_MODULATION_SECONDS
         data_accumulation = make_accumulation_data()
-        frame_function = lambda p: accumulation_frame(
-            min(p / 0.75, 1.0),
-            size=size,
-            data=data_accumulation,
-        )
+        frame_function = None
     elif name == "polarization_angle_animation":
         seconds = 5.5
         frame_function = lambda p: modulation_angle_frame(p, size=size)
@@ -327,7 +370,27 @@ def render_animation(name: str, quality: Quality) -> Path:
     started = time.monotonic()
     try:
         for index in range(frame_count):
-            frame = frame_function(_progress(index, frame_count))
+            progress = _progress(index, frame_count)
+            if data_accumulation is None:
+                assert frame_function is not None
+                frame = frame_function(progress)
+            else:
+                visible_event_count = _tracks_to_modulation_event_count(
+                    index,
+                    frame_count,
+                    len(data_accumulation.phis),
+                )
+                frame = accumulation_frame(
+                    min(
+                        progress
+                        * TRACKS_TO_MODULATION_SECONDS
+                        / TRACKS_TO_MODULATION_ACCUMULATION_SECONDS,
+                        1.0,
+                    ),
+                    size=size,
+                    data=data_accumulation,
+                    visible_event_count=visible_event_count,
+                )
             encoder.write(frame)
             if index == 0 or (index + 1) % max(1, frame_count // 10) == 0:
                 elapsed = time.monotonic() - started
