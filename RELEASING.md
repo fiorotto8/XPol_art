@@ -49,45 +49,45 @@ python -m build
 The lightweight wheel contains the reusable `xpol_art` physics package. The
 scene definitions and renderer are source-checkout tools and are not promised
 as an installed command-line interface. The source distribution contains the
-complete still, animation, preview, renderer, test, and documentation set.
+stills, 480p30 previews, renderers, tests, and documentation. Local 1080p60
+masters are excluded.
 
-## 4. Finalize the visual masters
+## 4. Finalize masters and previews
 
-If code affecting a scene has changed, render the complete production set:
-
-```bash
-python scripts/render_all.py --quality production
-python scripts/render_companion_animations.py --quality production
-python scripts/generate_gif_previews.py
-```
-
-If final media were supplied or updated separately, rebuild the manifest after
-all files are in place:
+Render changed scenes natively at 60 fps, then export both preview collections:
 
 ```bash
-python scripts/render_all.py --manifest-only
+python3 scripts/render_all.py --quality production --no-manifest
+python3 scripts/render_companion_animations.py --quality production
+python3 scripts/render_all.py --format vertical --quality production --no-manifest
+python3 scripts/render_companion_animations.py --format vertical --quality production
+python3 scripts/export_previews.py --format landscape
+python3 scripts/export_previews.py --format vertical
+python3 scripts/render_all.py --manifest-only
+python3 scripts/verify_release.py --decode-videos --masters
 ```
 
-The expected release inventory is eleven 3840×2160 RGB PNGs, twelve H.264
-`yuv420p` MP4s at 1920×1080 and 24 fps, and twelve same-stem GIF previews.
-GIFs are generated only from the final MP4 masters at a maximum 960×540,
-approximately 12 fps, and infinite loop. Ensure that no `.part.mp4`,
-`.part.gif`, or temporary palette remains.
+Use repeated `--only` selectors when just a subset changed. The release contains
+11 RGB 3840×2160 PNGs, 24 H.264 `yuv420p` MP4s at 480p30, and 24 same-stem
+480p30 GIFs. Landscape previews are 854×480; portrait previews are 480×854.
+The 1920×1080 and 1080×1920 masters are 60 fps MP4s only, stored locally under
+`animations/<orientation>/1080p60/` and ignored by Git.
 
-## 5. Verify every artifact
+## 5. Verify artifacts and staging
 
 ```bash
-python scripts/verify_release.py --decode-videos
+python3 scripts/verify_release.py --decode-videos
 ```
 
-This verifies the manifest inventory, file sizes, SHA-256 checksums, PNG
-dimensions and modes, MP4 stream metadata, a complete decode of every MP4,
-and full Pillow decoding, dimensions, timing, infinite looping, and same-stem
-coverage for every GIF. Review `git diff -- render_manifest.json` and confirm
-that every changed checksum corresponds to an intentional final artifact.
+This works from a fresh clone and validates the complete distributable set.
+Add `--masters` when checking a workstation with local 1080p60 master manifests.
+The verifier rejects tracked high-resolution animation files. Inspect rendered
+frames and GIF previews, including endpoints and accumulation transitions.
 
-Checksums identify the shipped masters; they do not imply byte-identical
-rerenders across different VTK, GPU, font, Pillow, or FFmpeg environments.
+Stage only the 480p30 MP4s and GIFs as animation media. Keep master files,
+temporary encodes and review artifacts outside commits. Review the root
+manifest diff: every changed checksum must correspond to an intended preview.
+Source archives must contain the same distributable set and no 1080p60 files.
 
 ## 6. Review documentation and repository state
 

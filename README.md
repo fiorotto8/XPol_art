@@ -25,9 +25,16 @@ of this artwork release.
 | [![Polarized Sauter direction globe](docs/assets/direction_globe_preview.jpg)](figures/direction_globe_polarized.png) | [![Tracks progressively filling the azimuthal modulation](docs/assets/tracks_to_modulation_preview.jpg)](figures/tracks_to_modulation.png) |
 | Brightness reveals favored emission directions at fixed radius. | Sampled tracks become reconstructed angles and a modulation curve. |
 
-The canonical release contains eleven 3840×2160 RGB PNG figures, twelve
-1920×1080 H.264 `yuv420p` MP4 animations at 24 fps, and one same-stem
-960×540 GIF preview for every MP4.
+The release contains eleven 3840×2160 RGB PNG figures and 24 animations across
+landscape and vertical orientations. Git ships only **480p30 MP4s and GIFs**:
+854×480 for landscape and 480×854 for portrait. Native **1080p60 MP4 masters**
+are generated locally and excluded from Git and source distributions.
+
+Every animation carries the small credit **“By Davide Fiorina via Local
+Qwen3.8”**. The [vertical gallery](animations/vertical/README.md) has no other
+text, with enlarged tracks-to-modulation visuals. See the
+[animation folder guide](animations/README.md) and
+[portrait rendering guide](docs/vertical-animations.md).
 
 | Figure | Subject |
 |---|---|
@@ -45,18 +52,18 @@ The canonical release contains eleven 3840×2160 RGB PNG figures, twelve
 
 | Animation | GIF | Duration |
 |---|---|---:|
-| [Polarized energy evolution](animations/energy_evolution.mp4) | [Preview](animations/energy_evolution.gif) | 9.0 s |
-| [Unpolarized energy evolution](animations/energy_evolution_unpolarized.mp4) | [Preview](animations/energy_evolution_unpolarized.gif) | 9.0 s |
-| [Polarized direction globe](animations/energy_evolution_direction_globe.mp4) | [Preview](animations/energy_evolution_direction_globe.gif) | 9.0 s |
-| [Unpolarized direction globe](animations/energy_evolution_direction_globe_unpolarized.mp4) | [Preview](animations/energy_evolution_direction_globe_unpolarized.gif) | 9.0 s |
-| [Photoelectric interactions](animations/photoelectric_interactions.mp4) | [Preview](animations/photoelectric_interactions.gif) | 6.5 s |
-| [Gas-cell orbit](animations/gas_cell_orbit.mp4) | [Preview](animations/gas_cell_orbit.gif) | 5.0 s |
-| [Tracks to modulation](animations/tracks_to_modulation_animation.mp4) | [Preview](animations/tracks_to_modulation_animation.gif) | 12.0 s |
-| [Polarization angle](animations/polarization_angle_animation.mp4) | [Preview](animations/polarization_angle_animation.gif) | 5.5 s |
-| [Polarization degree](animations/polarization_degree_animation.mp4) | [Preview](animations/polarization_degree_animation.gif) | 5.5 s |
-| [Track accumulation](animations/tracks_accumulation.mp4) | [Preview](animations/tracks_accumulation.gif) | 22.0 s |
-| [Polarization degree companion](animations/polarization_degree.mp4) | [Preview](animations/polarization_degree.gif) | 12.8 s |
-| [Polarization angle companion](animations/polarization_angle.mp4) | [Preview](animations/polarization_angle.gif) | 8.0 s |
+| [Polarized energy evolution](animations/landscape/480p30/energy_evolution.mp4) | [Preview](animations/landscape/480p30/energy_evolution.gif) | 9.0 s |
+| [Unpolarized energy evolution](animations/landscape/480p30/energy_evolution_unpolarized.mp4) | [Preview](animations/landscape/480p30/energy_evolution_unpolarized.gif) | 9.0 s |
+| [Polarized direction globe](animations/landscape/480p30/energy_evolution_direction_globe.mp4) | [Preview](animations/landscape/480p30/energy_evolution_direction_globe.gif) | 9.0 s |
+| [Unpolarized direction globe](animations/landscape/480p30/energy_evolution_direction_globe_unpolarized.mp4) | [Preview](animations/landscape/480p30/energy_evolution_direction_globe_unpolarized.gif) | 9.0 s |
+| [Photoelectric interactions](animations/landscape/480p30/photoelectric_interactions.mp4) | [Preview](animations/landscape/480p30/photoelectric_interactions.gif) | 6.5 s |
+| [Gas-cell orbit](animations/landscape/480p30/gas_cell_orbit.mp4) | [Preview](animations/landscape/480p30/gas_cell_orbit.gif) | 5.0 s |
+| [Tracks to modulation](animations/landscape/480p30/tracks_to_modulation_animation.mp4) | [Preview](animations/landscape/480p30/tracks_to_modulation_animation.gif) | 12.0 s |
+| [Polarization angle](animations/landscape/480p30/polarization_angle_animation.mp4) | [Preview](animations/landscape/480p30/polarization_angle_animation.gif) | 5.5 s |
+| [Polarization degree](animations/landscape/480p30/polarization_degree_animation.mp4) | [Preview](animations/landscape/480p30/polarization_degree_animation.gif) | 5.5 s |
+| [Track accumulation](animations/landscape/480p30/tracks_accumulation.mp4) | [Preview](animations/landscape/480p30/tracks_accumulation.gif) | 22.0 s |
+| [Polarization degree companion](animations/landscape/480p30/polarization_degree.mp4) | [Preview](animations/landscape/480p30/polarization_degree.gif) | 12.8 s |
+| [Polarization angle companion](animations/landscape/480p30/polarization_angle.mp4) | [Preview](animations/landscape/480p30/polarization_angle.gif) | 8.0 s |
 
 ## Installation
 
@@ -89,16 +96,20 @@ python scripts/render_companion_animations.py --quality draft --only tracks_accu
 Rebuild and verify the canonical release:
 
 ```bash
-python scripts/render_all.py --quality production
-python scripts/render_companion_animations.py --quality production
-python scripts/generate_gif_previews.py
-python scripts/render_all.py --manifest-only
-python scripts/verify_release.py --decode-videos
+python3 scripts/render_all.py --quality production --no-manifest
+python3 scripts/render_companion_animations.py --quality production
+python3 scripts/render_all.py --format vertical --quality production --no-manifest
+python3 scripts/render_companion_animations.py --format vertical --quality production
+python3 scripts/export_previews.py --format landscape
+python3 scripts/export_previews.py --format vertical
+python3 scripts/render_all.py --manifest-only
+python3 scripts/verify_release.py --decode-videos --masters
 ```
 
 The renderer streams animation frames directly to FFmpeg. A completed
-`.part.mp4` is promoted atomically, GIFs are derived from the final MP4
-masters, and the manifest is generated only after the canonical set is final.
+`.part.mp4` is promoted atomically. Previews are derived from native 60 fps
+masters; GIF timing alternates 30/40 ms delays to average 30 fps. The root
+manifest describes only the distributable files.
 
 ## Scientific and visual contract
 
@@ -124,7 +135,9 @@ src/xpol_art/       validated physics, frames, response, and sampling
 visualization/      shared visual components and scenes
 scripts/            render, GIF, manifest, and release tools
 figures/            canonical final PNG figures only
-animations/         canonical final MP4/GIF artifacts only
+animations/landscape/480p30/  tracked landscape MP4/GIF previews
+animations/vertical/480p30/   tracked portrait MP4/GIF previews
+animations/*/1080p60/         ignored local MP4 masters
 tests/              physics, renderer-contract, and release tests
 docs/               detailed rendering documentation and preview assets
 ```

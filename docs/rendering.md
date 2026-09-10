@@ -7,7 +7,8 @@ root after installing the `render` or `test` optional dependencies.
 ## Native requirements
 
 Rendering needs `ffmpeg` and `ffprobe` on `PATH`, an FFmpeg build with
-`libx264`, suitable fonts, and a working PyVista/VTK off-screen backend. The
+`libx264` and the `drawtext` filter, DejaVu Sans fonts, and a working
+PyVista/VTK off-screen backend. The
 Ubuntu and WSL packages used in continuous integration are:
 
 ```bash
@@ -60,58 +61,62 @@ Companion smoke renders contain four frames and add an `_smoke` suffix.
 Interrupted animation encodes use sibling `.part.mp4` files and never replace
 a completed output.
 
-## Production masters
+## Production and preview exports
 
-The production contract is:
+Both orientations have separate output tiers:
 
-- eleven 3840×2160 RGB PNG figures;
-- twelve 1920×1080 H.264 `yuv420p` MP4 animations at 24 fps; and
-- twelve same-stem GIF previews at 960×540 and approximately 12 fps with
-  infinite looping.
+| Tier | Landscape | Vertical | Distribution |
+|---|---|---|---|
+| 480p30 MP4 + GIF | 854×480 | 480×854 | Git and source distribution |
+| 1080p60 MP4 only | 1920×1080 | 1080×1920 | Local, ignored by Git |
 
-Render the nine cinematic animations and all stills, then the three statistical
-companions:
-
-```bash
-python scripts/render_all.py --quality production
-python scripts/render_companion_animations.py --quality production
-```
-
-Production output without `--output-dir` is the only render mode that writes
-to `figures/` or `animations/`. The cinematic command regenerates the
-manifest after its selected production outputs; when companion masters or GIFs
-also change, regenerate it again after the entire artifact set is final.
-
-## GIF previews and manifest
-
-GIFs are always derived from the same-stem final MP4 rather than independently
-rendered:
+The production renderers evaluate the scenes at 60 fps. `export_previews.py`
+derives 30 fps MP4s by frame selection and downscaling, then creates same-stem
+GIFs. GIF stores delays in hundredths of a second, so 30/40 ms frame delays
+provide an average of 30 fps. No interpolated optical-flow frames are used.
 
 ```bash
-python scripts/generate_gif_previews.py
+python3 scripts/render_all.py --quality production --no-manifest
+python3 scripts/render_companion_animations.py --quality production
+python3 scripts/render_all.py --format vertical --quality production --no-manifest
+python3 scripts/render_companion_animations.py --format vertical --quality production
+python3 scripts/export_previews.py --format landscape
+python3 scripts/export_previews.py --format vertical
+python3 scripts/render_all.py --manifest-only
+python3 scripts/verify_release.py --decode-videos --masters
 ```
 
-The generator uses a per-video palette, restrained ordered dithering, full
-Pillow decoding, duration checks, and atomic `.part.gif` promotion. Temporary
-palettes live outside the repository.
-
-Regenerate the checksummed manifest only after all canonical masters and
-previews are final:
+The first command also regenerates the eleven stills. To render only specific
+animations, repeat `--only <stem>`; both renderers and the export tool accept
+this selector. The separate GIF tool can regenerate GIFs from existing 480p30
+MP4s, without requiring local high-resolution masters:
 
 ```bash
-python scripts/render_all.py --manifest-only
+python3 scripts/generate_gif_previews.py --format landscape
+python3 scripts/generate_gif_previews.py --format vertical
 ```
 
-Then verify inventory, checksums, exact production dimensions and codecs, PNG
-mode, GIF timing/looping, and a full MP4 decode:
+Paths are `animations/<orientation>/480p30/` and
+`animations/<orientation>/1080p60/`. Native masters have a local manifest in
+their ignored directory; `render_manifest.json` covers only the 11 stills and
+48 distributable animation files. Fresh clones can run the default release
+verifier without downloading or rendering masters. `--masters` additionally
+checks local high-resolution files.
 
-```bash
-python scripts/verify_release.py --decode-videos
-```
+The verifier checks fixed dimensions, frame counts, rates, codecs, duration,
+watermark metadata, checksums and inventory; `--decode-videos` decodes every
+MP4 fully. Pillow fully decodes GIFs and checks their looping and timing.
+Tracked high-resolution animation files are rejected. Source packaging excludes
+the local master directories even when they exist in the checkout.
 
-Checksums identify the shipped masters. VTK, GPU, fonts, Pillow, Matplotlib, and
-FFmpeg versions can produce small byte or pixel differences across valid
-rerenders, so review every changed artifact before committing it.
+All video renders receive `By Davide Fiorina via Local Qwen3.8` through the
+shared encoder. At 1080p, landscape credits are 24 px in the top-right corner;
+portrait credits are 16 px at 74% of frame height. Previews inherit the scaled
+credit. Portrait scenes contain no titles, captions, equations or chart labels.
+
+Completed outputs are validated before atomic promotion. GIF palettes live in
+temporary directories. Checksums identify the shipped artifacts; GPU, fonts,
+VTK, Pillow and FFmpeg versions can produce small differences on rerender.
 
 ## Scientific rendering boundaries
 
@@ -142,3 +147,7 @@ authors. The source document, validated implementation, tests, and checksummed
 artifacts define the scientific record. Prompts, chat transcripts, credentials,
 private endpoints, and machine-local agent instructions are intentionally not
 distributed.
+
+The portrait adaptation and 60 fps exports were implemented and rendered in Codex. Their watermark
+retains the requested attribution text; the historical local-Qwen workflow above
+refers to the original landscape production.
