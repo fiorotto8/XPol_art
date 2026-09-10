@@ -76,6 +76,7 @@ from scripts.generate_gif_previews import (  # noqa: E402
     GIF_MAX_SIZE,
     inspect_gif,
 )
+from scripts.video_watermark import WATERMARK_TAG, watermark_filter  # noqa: E402
 
 
 FIGURES = ROOT / "figures"
@@ -195,6 +196,10 @@ class RawVideoEncoder:
             "-i",
             "-",
             "-an",
+            "-vf",
+            watermark_filter(size),
+            "-metadata",
+            f"comment={WATERMARK_TAG}",
             "-c:v",
             "libx264",
             "-preset",
