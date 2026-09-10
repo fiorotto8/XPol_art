@@ -26,7 +26,7 @@ import subprocess
 import sys
 import time
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
@@ -65,6 +65,7 @@ from scripts.release_inventory import (  # noqa: E402
     ANIMATION_NAMES,
     ANIMATION_SIZE,
     CORE_RENDER_NAMES,
+    CORE_ANIMATION_NAMES,
     STILL_SIZE,
     STILL_NAMES,
 )
@@ -76,7 +77,8 @@ from scripts.generate_gif_previews import (  # noqa: E402
     GIF_MAX_SIZE,
     inspect_gif,
 )
-from scripts.video_watermark import WATERMARK_TAG, watermark_filter  # noqa: E402
+from scripts.render_profiles import PROFILES, output_directory, validate_encoded_video  # noqa: E402
+from scripts.video_watermark import WATERMARK_TAG, WATERMARK_TEXT, watermark_filter  # noqa: E402
 
 
 FIGURES = ROOT / "figures"
@@ -94,13 +96,10 @@ def project_version() -> str:
 def _render_output_directory(
     quality_name: str,
     requested: Path | None,
+    format_name: str = "landscape",
 ) -> Path | None:
     """Keep iterative renders away from the canonical release directories."""
-    if requested is not None:
-        return Path(requested)
-    if quality_name == "production":
-        return None
-    return ROOT / "frames" / "draft"
+    return output_directory(ROOT, quality_name, requested, format_name)
 
 
 @dataclass(frozen=True)
@@ -154,22 +153,15 @@ def _tracks_to_modulation_event_count(
     if frame_index >= hold_start:
         return total_event_count
 
-    single_event_frames = int(
-        round(
-            TRACKS_TO_MODULATION_SINGLE_EVENT_FRAMES
-            * hold_start
-            / 216
-        )
-    )
-    single_event_frames = int(np.clip(single_event_frames, 1, hold_start))
-    if frame_index < single_event_frames:
-        return min(frame_index + 1, total_event_count)
-
-    initial_count = min(single_event_frames, total_event_count)
-    later_step = frame_index - (single_event_frames - 1)
-    later_steps = hold_start - (single_event_frames - 1)
-    return initial_count + (
-        (total_event_count - initial_count) * later_step // later_steps
+    # Evaluate the original 24 fps event schedule in continuous time. At 60 fps
+    # the first forty events still occupy 40/24 seconds, followed by the same
+    # nine-second accumulation and three-second hold.
+    reference_frame = frame_index * 216 / hold_start
+    if reference_frame < TRACKS_TO_MODULATION_SINGLE_EVENT_FRAMES:
+        return min(int(reference_frame) + 1, total_event_count)
+    initial_count = min(TRACKS_TO_MODULATION_SINGLE_EVENT_FRAMES, total_event_count)
+    return initial_count + int(
+        (total_event_count - initial_count) * (reference_frame - 39) / (216 - 39)
     )
 
 
@@ -403,13 +395,28 @@ def render_animation(
         raise KeyError(name)
 
     frame_count = _frame_count(seconds, quality)
-    path = (ANIMATIONS if output_dir is None else Path(output_dir)) / f"{name}.mp4"
+    profile = PROFILES["vertical" if size[1] > size[0] else "landscape"]
+    path = (ROOT / profile.master_directory if output_dir is None else Path(output_dir)) / f"{name}.mp4"
     encoder = RawVideoEncoder(path, size, quality.fps, quality.crf)
     started = time.monotonic()
+    held_frame = None
     try:
         for index in range(frame_count):
             progress = _progress(index, frame_count)
-            if data_accumulation is None:
+            if held_frame is not None:
+                frame = held_frame
+            elif size[1] > size[0]:
+                from visualization.portrait_scenes import portrait_frame
+                visible = (
+                    _tracks_to_modulation_event_count(index, frame_count, len(data_accumulation.phis))
+                    if data_accumulation is not None else None
+                )
+                frame = portrait_frame(
+                    name, progress, size=size, energy_state=_energy_sweep_state(progress),
+                    accumulation_data=data_accumulation, visible_event_count=visible,
+                    interaction_events=data_interactions,
+                )
+            elif data_accumulation is None:
                 assert frame_function is not None
                 frame = frame_function(progress)
             else:
@@ -429,6 +436,10 @@ def render_animation(
                     data=data_accumulation,
                     visible_event_count=visible_event_count,
                 )
+            if data_accumulation is not None and _tracks_to_modulation_event_count(
+                index, frame_count, len(data_accumulation.phis)
+            ) == len(data_accumulation.phis):
+                held_frame = frame
             encoder.write(frame)
             if index == 0 or (index + 1) % max(1, frame_count // 10) == 0:
                 elapsed = time.monotonic() - started
@@ -440,7 +451,13 @@ def render_animation(
         encoder.abort()
         raise
     else:
-        encoder.finish()
+        staged = encoder.finish(promote=False)
+        try:
+            validate_encoded_video(staged, size=size, fps=quality.fps, expected_frames=frame_count)
+            os.replace(staged, path)
+        except BaseException:
+            staged.unlink(missing_ok=True)
+            raise
     return path
 
 
@@ -453,61 +470,30 @@ def _sha256(path: Path) -> str:
 
 
 def write_manifest() -> Path:
-    records: list[dict[str, object]] = []
-    declared_paths = [FIGURES / f"{name}.png" for name in STILL_NAMES]
-    declared_paths += [ANIMATIONS / f"{name}.mp4" for name in ANIMATION_NAMES]
-    declared_paths += [ANIMATIONS / f"{name}.gif" for name in ANIMATION_NAMES]
-    missing_paths = [path.relative_to(ROOT) for path in declared_paths if not path.is_file()]
-    if missing_paths:
-        missing = ", ".join(str(path) for path in missing_paths)
-        raise FileNotFoundError(f"cannot write an incomplete release manifest; missing: {missing}")
-    for path in declared_paths:
-        record: dict[str, object] = {
-            "path": str(path.relative_to(ROOT)),
-            "bytes": path.stat().st_size,
-            "sha256": _sha256(path),
-        }
-        if path.suffix == ".png":
-            with Image.open(path) as image:
-                record["width"] = image.width
-                record["height"] = image.height
-        elif path.suffix == ".mp4":
-            probe = subprocess.run(
-                [
-                    "ffprobe",
-                    "-v",
-                    "error",
-                    "-select_streams",
-                    "v:0",
-                    "-show_entries",
-                    "stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames:format=duration",
-                    "-of",
-                    "json",
-                    str(path),
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            record["media"] = json.loads(probe.stdout)
-        elif path.suffix == ".gif":
-            record["media"] = inspect_gif(path)
-        else:
-            raise ValueError(f"unsupported release artifact: {path}")
-        records.append(record)
+    from scripts.export_manifest import collect_release
+    records = collect_release(ROOT)
     manifest = {
-        "manifest_schema_version": 2,
+        "manifest_schema_version": 3,
         "project_version": project_version(),
+        "animation_watermark": {
+            "text": WATERMARK_TEXT,
+            "implementation": "scripts/video_watermark.py; shared video encoder",
+            "gif_source": "watermarked same-stem MP4",
+        },
         "generators": {
-            "cinematic_set": "scripts/render_all.py --quality production",
-            "companion_statistical_views": (
-                "scripts/render_companion_animations.py --quality production"
-            ),
-            "gif_previews": "scripts/generate_gif_previews.py",
+            "cinematic_set": [f"scripts/render_all.py --format {o} --quality production --no-manifest" for o in PROFILES],
+            "companion_statistical_views": [f"scripts/render_companion_animations.py --format {o} --quality production" for o in PROFILES],
+            "preview_exports": [f"scripts/export_previews.py --format {o}" for o in PROFILES],
+        },
+        "distributed_animation_profile": {
+            "fps": 30, "codec": "h264", "pixel_format": "yuv420p",
+            "sizes": {o: list(p.preview_size) for o, p in PROFILES.items()},
+            "directories": {o: p.directory for o, p in PROFILES.items()},
+            "source": "native 1080p60 MP4 masters, kept local and excluded from Git",
         },
         "gif_preview_profile": {
-            "source": "same-stem canonical MP4 master",
-            "maximum_size": list(GIF_MAX_SIZE),
+            "source": "same-stem 480p30 MP4 derived from native 1080p60 master",
+            "sizes": {name: list(profile.preview_size) for name, profile in PROFILES.items()},
             "target_fps": GIF_FPS,
             "loop": "infinite",
             "palette_max_colors": GIF_MAX_COLORS,
@@ -582,7 +568,7 @@ def write_manifest() -> Path:
             "generator": "scripts/render_companion_animations.py --quality production",
             "binding_energy_keV": 0.5431,
             "sampling": "canonical Sauter model with fixed deterministic latent events",
-            "render_contract": "1920x1080, 24 fps, H.264 yuv420p",
+            "render_contract": "native 1080p60 local MP4; 480p30 MP4/GIF distributed in both orientations",
         },
         "photoelectric_interaction_sequence": {
             "renderer": "visualization.scenes.photoelectric_interaction_frame",
@@ -613,12 +599,15 @@ def write_manifest() -> Path:
         "files": records,
     }
     path = ROOT / "render_manifest.json"
-    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    staged = path.with_suffix(".part.json")
+    staged.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    os.replace(staged, path)
     return path
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--format", choices=tuple(PROFILES), default="landscape")
     parser.add_argument("--quality", choices=tuple(QUALITIES), default="production")
     parser.add_argument(
         "--only",
@@ -627,7 +616,8 @@ def parse_args() -> argparse.Namespace:
         help="Render only this item; repeat the option to select several.",
     )
     parser.add_argument("--manifest-only", action="store_true")
-    parser.add_argument("--no-manifest", action="store_true")
+    parser.add_argument("--no-manifest", action="store_true",
+                        help="Compatibility option; manifests are now written explicitly with --manifest-only after preview export")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -645,13 +635,18 @@ def main() -> int:
         print(write_manifest())
         return 0
     quality = QUALITIES[args.quality]
-    selected = tuple(args.only) if args.only else CORE_RENDER_NAMES
-    output_dir = _render_output_directory(args.quality, args.output_dir)
+    if args.quality == "production" or args.format == "vertical":
+        quality = replace(quality, video_size=PROFILES[args.format].size if args.quality == "production" else PROFILES[args.format].preview_size,
+                          fps=60 if args.quality == "production" else 30, frame_scale=1.0)
+    selected = tuple(args.only) if args.only else (CORE_ANIMATION_NAMES if args.format == "vertical" else CORE_RENDER_NAMES)
+    if args.format == "vertical" and any(name in STILL_NAMES for name in selected):
+        raise ValueError("vertical format supports animations only")
+    output_dir = _render_output_directory(args.quality, args.output_dir, args.format)
     for name in selected:
         started = time.monotonic()
         print(f"Rendering {name} [{args.quality}]", flush=True)
         path = (
-            render_still(name, quality, output_dir)
+            render_still(name, quality, None if args.quality == "production" and args.output_dir is None else output_dir)
             if name in STILL_NAMES
             else render_animation(name, quality, output_dir)
         )
@@ -663,8 +658,6 @@ def main() -> int:
             f"  wrote {display_path} in {time.monotonic() - started:.1f}s",
             flush=True,
         )
-    if not args.no_manifest and args.quality == "production" and output_dir is None:
-        print(f"Wrote {write_manifest().relative_to(ROOT)}", flush=True)
     return 0
 
 

@@ -751,6 +751,7 @@ def cross_section_frame(
     evpa_rad: float = math.radians(28.0),
     orbit: float = 0.0,
     annotate: bool = True,
+    camera_zoom: float = 1.0,
     sample_direction_count: int = 3,
     show_angular_cues: bool = True,
     show_readout_shadow: bool = False,
@@ -828,6 +829,7 @@ def cross_section_frame(
         )
     add_sphere(plotter, (0.0, 0.0, 0.0), 0.16, WHITE, opacity=1.0)
     add_sphere(plotter, (0.0, 0.0, 0.0), 0.31, CYAN, opacity=0.12)
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.15, grain=0.003)
     if annotate:
         width, height = size
@@ -943,6 +945,7 @@ def direction_globe_frame(
     evpa_rad: float = math.radians(28.0),
     orbit: float = 0.0,
     annotate: bool = True,
+    camera_zoom: float = 1.0,
 ) -> np.ndarray:
     """Render an alternate fixed-radius view of the emission distribution."""
 
@@ -985,6 +988,7 @@ def direction_globe_frame(
         _add_evpa_glyph(plotter, evpa_rad)
     add_sphere(plotter, (0.0, 0.0, 0.0), 0.15, WHITE, opacity=1.0)
     add_sphere(plotter, (0.0, 0.0, 0.0), 0.29, CYAN, opacity=0.12)
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.22, grain=0.0025)
 
     if not annotate:
@@ -1174,6 +1178,7 @@ def gas_cell_frame(
     size: tuple[int, int] = (1920, 1080),
     orbit: float = 0.0,
     annotate: bool = True,
+    camera_zoom: float = 1.0,
 ) -> np.ndarray:
     angle = -0.95 + orbit
     camera = (11.8 * math.cos(angle), 11.8 * math.sin(angle), 7.1)
@@ -1260,6 +1265,7 @@ def gas_cell_frame(
     add_arrow(plotter, beam_center, direction, 1.55, MAGENTA, shaft_radius=0.018)
     add_arrow(plotter, beam_center, -direction, 1.55, MAGENTA, shaft_radius=0.018)
 
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.15, grain=0.003)
     if annotate:
         width, height = size
@@ -1450,6 +1456,7 @@ def accumulation_frame(
     data: AccumulationData | None = None,
     visible_event_count: int | None = None,
     annotate: bool = True,
+    portrait: bool = False,
 ) -> np.ndarray:
     data = make_accumulation_data() if data is None else data
     progress = float(np.clip(progress, 0.0, 1.0))
@@ -1472,6 +1479,7 @@ def accumulation_frame(
 
     # The left-hand gas volume retains only recent tracks so the display stays
     # legible while N continues into the statistical regime.
+    before_tracks = set(plotter.actors)
     detector_bounds = (-5.65, -2.65, -0.48, 0.48, -1.85, 1.85)
     add_mesh(plotter, pv.Box(bounds=detector_bounds), TEAL, opacity=0.035, ambient=0.4, specular=0.4)
     add_box_edges(plotter, detector_bounds, CYAN, radius=0.014, opacity=0.34)
@@ -1485,6 +1493,8 @@ def accumulation_frame(
 
     # A fixed subset contributes axial strokes. At small N each event remains
     # distinct; later strokes only appear and never get replaced as N changes.
+    track_actors = set(plotter.actors) - before_tracks
+    before_reconstruction = set(plotter.actors)
     reconstruction_center = np.array((-0.75, 0.0, 0.0))
     shown = stable_reconstructed_stroke_indices(count, len(data.phis))
     for index in shown:
@@ -1503,6 +1513,8 @@ def accumulation_frame(
         )
     add_ring(plotter, reconstruction_center, 1.04, (0.0, 1.0, 0.0), CYAN, tube_radius=0.012, opacity=0.24)
 
+    reconstruction_actors = set(plotter.actors) - before_reconstruction
+    before_modulation = set(plotter.actors)
     modulation_center = np.array((3.65, 0.0, 0.0))
     observed = _running_observed_ring(data.phis[:count], modulation_center, 1.38)
     add_tube(plotter, observed, 0.037, AMBER, opacity=0.83)
@@ -1549,6 +1561,9 @@ def accumulation_frame(
             shaft_radius=0.013,
         )
 
+    modulation_actors = set(plotter.actors) - before_modulation
+    before_bridges = set(plotter.actors)
+
     # Fine luminous bridges make this a single spatial story, not boxed panels.
     _add_dashed_direction(
         plotter,
@@ -1570,6 +1585,23 @@ def accumulation_frame(
         radius=0.008,
         segments=5,
     )
+
+    if portrait:
+        # Recompose the same actors and samples into two tiers; no video crop.
+        for names, offset in (
+            (track_actors, (2.1, 0.0, 2.1)),
+            (reconstruction_actors, (2.75, 0.0, 2.1)),
+            (modulation_actors, (-3.65, 0.0, -2.1)),
+        ):
+            for key in names:
+                plotter.actors[key].SetPosition(*offset)
+        for key in set(plotter.actors) - before_bridges:
+            plotter.actors[key].SetVisibility(False)
+        plotter.camera.position = (0.0, -25.0, 4.0)
+        plotter.camera.focal_point = (0.0, 0.0, 0.0)
+        plotter.camera.parallel_projection = True
+        plotter.camera.parallel_scale = 4.6
+        return render_image(plotter, glow=1.12, grain=0.003)
 
     image = render_image(plotter, glow=1.12, grain=0.003)
     if annotate:
@@ -1679,6 +1711,7 @@ def modulation_angle_frame(
     *,
     size: tuple[int, int] = (1920, 1080),
     annotate: bool = True,
+    camera_zoom: float = 1.0,
 ) -> np.ndarray:
     progress = float(np.clip(progress, 0.0, 1.0))
     psi = math.pi * ease(progress)
@@ -1710,6 +1743,7 @@ def modulation_angle_frame(
     add_arrow(plotter, center, direction, 3.45, MAGENTA, opacity=0.94, shaft_radius=0.020)
     add_arrow(plotter, center, -direction, 3.45, MAGENTA, opacity=0.94, shaft_radius=0.020)
     add_sphere(plotter, center, 0.10, WHITE, opacity=0.98)
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.18, grain=0.003)
     if annotate:
         width, height = size
@@ -1746,6 +1780,7 @@ def modulation_degree_frame(
     *,
     size: tuple[int, int] = (1920, 1080),
     annotate: bool = True,
+    camera_zoom: float = 1.0,
 ) -> np.ndarray:
     progress = float(np.clip(progress, 0.0, 1.0))
     polarization = ease(progress)
@@ -1778,6 +1813,7 @@ def modulation_degree_frame(
         add_arrow(plotter, center, direction, 3.35, MAGENTA, opacity=axis_opacity, shaft_radius=0.018)
         add_arrow(plotter, center, -direction, 3.35, MAGENTA, opacity=axis_opacity, shaft_radius=0.018)
     add_sphere(plotter, center, 0.10, WHITE, opacity=0.98)
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.18, grain=0.003)
     if annotate:
         width, height = size
@@ -2148,6 +2184,7 @@ def photoelectric_interaction_frame(
     size: tuple[int, int] = (1920, 1080),
     events: list[InteractionEvent] | None = None,
     annotate: bool = True,
+    camera_zoom: float = 1.0,
 ) -> np.ndarray:
     events = make_interaction_events() if events is None else events
     angle = -0.95 + 0.17 * ease(progress)
@@ -2227,6 +2264,7 @@ def photoelectric_interaction_frame(
             transverse_reference=tuple(LAB_TRANSVERSE_REFERENCE),
             contour_count=6,
         )
+    plotter.camera.zoom(camera_zoom)
     image = render_image(plotter, glow=1.23, grain=0.003)
     if annotate:
         width, height = size

@@ -56,12 +56,14 @@ EXPECTED_ARTIFACTS = {
     "animations/polarization_angle.mp4",
 }
 EXPECTED_MP4_ARTIFACTS = {
-    path for path in EXPECTED_ARTIFACTS if path.endswith(".mp4")
+    f"animations/{orientation}/480p30/{Path(path).name}"
+    for path in EXPECTED_ARTIFACTS if path.endswith(".mp4")
+    for orientation in ("landscape", "vertical")
 }
 EXPECTED_GIF_ARTIFACTS = {
     f"{Path(path).with_suffix('')}" + ".gif" for path in EXPECTED_MP4_ARTIFACTS
 }
-EXPECTED_ARTIFACTS |= EXPECTED_GIF_ARTIFACTS
+EXPECTED_ARTIFACTS = {p for p in EXPECTED_ARTIFACTS if p.endswith(".png")} | EXPECTED_MP4_ARTIFACTS | EXPECTED_GIF_ARTIFACTS
 
 
 def test_release_version_is_consistent() -> None:
@@ -85,8 +87,8 @@ def test_release_and_renderer_inventories_are_explicit() -> None:
     assert ANIMATION_SIZE == (1920, 1080)
     assert ANIMATION_CODEC == "h264"
     assert ANIMATION_PIXEL_FORMAT == "yuv420p"
-    assert ANIMATION_FPS == 24
-    assert ANIMATION_FRAME_RATE == "24/1"
+    assert ANIMATION_FPS == 60
+    assert ANIMATION_FRAME_RATE == "60/1"
     assert len(STILL_NAMES) == 11
     assert len(CORE_ANIMATION_NAMES) == 9
     assert len(COMPANION_ANIMATION_NAMES) == 3

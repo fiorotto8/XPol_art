@@ -42,6 +42,51 @@ def test_production_timeline_has_exact_three_second_final_hold() -> None:
     np.testing.assert_array_equal(counts[216:], np.full(72, 2000))
 
 
+def test_native_60fps_and_preview_30fps_preserve_event_timing() -> None:
+    master = np.array([_tracks_to_modulation_event_count(i, 720, 2000) for i in range(720)])
+    preview = np.array([_tracks_to_modulation_event_count(i, 360, 2000) for i in range(360)])
+    np.testing.assert_array_equal(master[::2], preview)
+    assert set(master[:100]) == set(range(1, 41))
+    assert master[539] < 2000
+    np.testing.assert_array_equal(master[540:], np.full(180, 2000))
+    assert np.all(np.diff(master) >= 0)
+
+
+def test_final_hold_keeps_all_encoded_frames_without_rerendering(monkeypatch, tmp_path) -> None:
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from scripts import render_all
+
+    scene_counts = []
+    encoded_counts = []
+
+    def scene(progress, *, visible_event_count, **kwargs):
+        scene_counts.append(visible_event_count)
+        return visible_event_count
+
+    class Encoder:
+        def __init__(self, path, *args):
+            self.path = path.with_suffix(".part.mp4")
+
+        def write(self, frame):
+            encoded_counts.append(frame)
+
+        def finish(self, *, promote):
+            self.path.write_bytes(b"encoder stub")
+            return self.path
+
+    monkeypatch.setattr(render_all, "make_accumulation_data", lambda: SimpleNamespace(phis=np.zeros(2000)))
+    monkeypatch.setattr(render_all, "accumulation_frame", scene)
+    monkeypatch.setattr(render_all, "RawVideoEncoder", Encoder)
+    monkeypatch.setattr(render_all, "validate_encoded_video", lambda *args, **kwargs: None)
+    quality = replace(render_all.QUALITIES["production"], fps=60, video_size=(16, 16))
+    render_all.render_animation("tracks_to_modulation_animation", quality, tmp_path)
+    assert len(encoded_counts) == 720
+    assert encoded_counts[540:] == [2000] * 180
+    assert scene_counts.count(2000) == 1
+    assert encoded_counts[:540] == scene_counts[:-1]
+
+
 @pytest.mark.parametrize("invalid", [0, 2001])
 def test_visible_event_count_override_rejects_out_of_range_values(invalid: int) -> None:
     with pytest.raises(ValueError, match="visible_event_count"):

@@ -7,7 +7,7 @@ STILL_SIZE = (3840, 2160)
 ANIMATION_SIZE = (1920, 1080)
 ANIMATION_CODEC = "h264"
 ANIMATION_PIXEL_FORMAT = "yuv420p"
-ANIMATION_FPS = 24
+ANIMATION_FPS = 60
 ANIMATION_FRAME_RATE = f"{ANIMATION_FPS}/1"
 
 
@@ -50,6 +50,6 @@ ANIMATION_NAMES = CORE_ANIMATION_NAMES + COMPANION_ANIMATION_NAMES
 ALL_NAMES = STILL_NAMES + ANIMATION_NAMES
 CORE_RENDER_NAMES = STILL_NAMES + CORE_ANIMATION_NAMES
 STILL_PATHS = tuple(f"figures/{name}.png" for name in STILL_NAMES)
-ANIMATION_MP4_PATHS = tuple(f"animations/{name}.mp4" for name in ANIMATION_NAMES)
-ANIMATION_GIF_PATHS = tuple(f"animations/{name}.gif" for name in ANIMATION_NAMES)
+ANIMATION_MP4_PATHS = tuple(f"animations/{orientation}/480p30/{name}.mp4" for orientation in ("landscape", "vertical") for name in ANIMATION_NAMES)
+ANIMATION_GIF_PATHS = tuple(f"animations/{orientation}/480p30/{name}.gif" for orientation in ("landscape", "vertical") for name in ANIMATION_NAMES)
 EXPECTED_RELEASE_PATHS = STILL_PATHS + ANIMATION_MP4_PATHS + ANIMATION_GIF_PATHS

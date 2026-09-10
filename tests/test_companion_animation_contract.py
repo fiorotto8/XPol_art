@@ -71,7 +71,7 @@ def test_production_contract_is_cinematic_and_durations_are_preserved() -> None:
     production = companions.QUALITIES["production"]
 
     assert production.size == (1920, 1080)
-    assert production.fps == 24
+    assert production.fps == 60
     assert companions._DURATION_SECONDS == {
         "tracks_accumulation": 22.0,
         "polarization_degree": 12.8,
@@ -81,9 +81,9 @@ def test_production_contract_is_cinematic_and_durations_are_preserved() -> None:
         name: companions._frame_count(name, production, smoke=False)
         for name in companions.ANIMATION_NAMES
     } == {
-        "tracks_accumulation": 528,
-        "polarization_degree": 307,
-        "polarization_angle": 192,
+        "tracks_accumulation": 1320,
+        "polarization_degree": 768,
+        "polarization_angle": 480,
     }
 
 

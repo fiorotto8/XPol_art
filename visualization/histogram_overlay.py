@@ -199,6 +199,8 @@ def render_azimuth_histogram_panel(
     inference_opacity: float = 1.0,
     panel_alpha: int = 198,
     supersample: int = 2,
+    text_scale: float = 1.0,
+    annotate: bool = True,
 ) -> Image.Image:
     """Render an anti-aliased, transparent RGBA azimuth panel.
 
@@ -219,8 +221,11 @@ def render_azimuth_histogram_panel(
 
     ``inference_opacity`` fades only the supplied fit/response interpretation.
     Histogram samples, normalization, and curve parameters are unchanged.
+    ``annotate=False`` hides ticks and legends for outreach compositions.
     """
 
+    if not math.isfinite(text_scale) or text_scale <= 0:
+        raise ValueError("text_scale must be finite and positive")
     width, height, progress, inference_opacity = _validate_render_inputs(
         size,
         progress,
@@ -424,66 +429,67 @@ def render_azimuth_histogram_panel(
             joint="curve",
         )
 
-    tick_font = ImageFont.truetype(_FONT_PATH, sx(max(12, int(height * 0.055))))
-    axis_font = ImageFont.truetype(_FONT_PATH, sx(max(12, int(height * 0.050))))
-    tick_y = sx(height * 0.765)
-    for x, label in (
-        (plot_left, "0"),
-        ((plot_left + plot_right) / 2, "π"),
-        (plot_right, "2π"),
-    ):
+    if annotate:
+        tick_font = ImageFont.truetype(_FONT_PATH, sx(text_scale * max(12, int(height * 0.055))))
+        axis_font = ImageFont.truetype(_FONT_PATH, sx(text_scale * max(12, int(height * 0.050))))
+        tick_y = sx(height * 0.765)
+        for x, label in (
+            (plot_left, "0"),
+            ((plot_left + plot_right) / 2, "π"),
+            (plot_right, "2π"),
+        ):
+            _draw_centered_text(
+                draw,
+                (x, tick_y),
+                label,
+                tick_font,
+                (*_MUTED_RGB, 220),
+            )
         _draw_centered_text(
             draw,
-            (x, tick_y),
-            label,
-            tick_font,
-            (*_MUTED_RGB, 220),
+            ((plot_left + plot_right) / 2, sx(height * 0.895)),
+            "azimuth φ",
+            axis_font,
+            (*_BORDER_RGB, 224),
         )
-    _draw_centered_text(
-        draw,
-        ((plot_left + plot_right) / 2, sx(height * 0.895)),
-        "azimuth φ",
-        axis_font,
-        (*_BORDER_RGB, 224),
-    )
 
-    if explain_angular_response:
-        legend_font = ImageFont.truetype(
-            _FONT_PATH, sx(max(8, int(height * 0.035)))
-        )
-        legend_y = sx(height * 0.056)
-        legend_specs = (
-            (0.074, _MAGENTA_RGB, "IDEAL P=100%", True),
-            (0.370, _CYAN_RGB, "ANGULAR BLUR", False),
-            (0.666, _PEDESTAL_RGB, "UNIFORM PEDESTAL", True),
-        )
-        sample_length = sx(width * 0.023)
-        label_gap = sx(width * 0.008)
-        for x_fraction, color, label, dashed in legend_specs:
-            line_left = sx(width * x_fraction)
-            line_right = line_left + sample_length
-            if dashed:
-                _draw_dashed_polyline(
-                    draw,
-                    [(line_left, legend_y), (line_right, legend_y)],
-                    fill=(*color, inference_alpha(224)),
-                    width=max(1, sx(1.2)),
-                    dash=max(2.0, sx(4.0)),
-                    gap=max(1.5, sx(2.5)),
-                )
-            else:
-                draw.line(
-                    (line_left, legend_y, line_right, legend_y),
-                    fill=(*color, inference_alpha(232)),
-                    width=max(1, sx(1.4)),
-                )
-            draw.text(
-                (line_right + label_gap, legend_y),
-                label,
-                font=legend_font,
-                fill=(*color, inference_alpha(224)),
-                anchor="lm",
+        if explain_angular_response:
+            legend_font = ImageFont.truetype(
+                _FONT_PATH, sx(text_scale * max(8, int(height * 0.035)))
             )
+            legend_y = sx(height * 0.056)
+            legend_specs = (
+                (0.074, _MAGENTA_RGB, "IDEAL P=100%", True),
+                (0.370, _CYAN_RGB, "ANGULAR BLUR", False),
+                (0.666, _PEDESTAL_RGB, "UNIFORM PEDESTAL", True),
+            )
+            sample_length = sx(width * 0.023)
+            label_gap = sx(width * 0.008)
+            for x_fraction, color, label, dashed in legend_specs:
+                line_left = sx(width * x_fraction)
+                line_right = line_left + sample_length
+                if dashed:
+                    _draw_dashed_polyline(
+                        draw,
+                        [(line_left, legend_y), (line_right, legend_y)],
+                        fill=(*color, inference_alpha(224)),
+                        width=max(1, sx(1.2)),
+                        dash=max(2.0, sx(4.0)),
+                        gap=max(1.5, sx(2.5)),
+                    )
+                else:
+                    draw.line(
+                        (line_left, legend_y, line_right, legend_y),
+                        fill=(*color, inference_alpha(232)),
+                        width=max(1, sx(1.4)),
+                    )
+                draw.text(
+                    (line_right + label_gap, legend_y),
+                    label,
+                    font=legend_font,
+                    fill=(*color, inference_alpha(224)),
+                    anchor="lm",
+                )
 
     if supersample > 1:
         canvas = canvas.resize((width, height), Image.Resampling.LANCZOS)

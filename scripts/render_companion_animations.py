@@ -8,7 +8,8 @@ remain in ``src/xpol_art``; the code below only keeps latent samples coherent,
 computes displayed finite-sample statistics, draws the artwork, and encodes
 frames.
 
-The three production outputs are 1920 x 1080, 24 fps H.264 MP4 files:
+The three production outputs are native 1080p60 H.264 MP4 files in
+landscape or vertical orientation:
 
 ``tracks_accumulation.mp4``
     True microscopic photoelectron directions accumulate into an azimuthal
@@ -27,7 +28,7 @@ The three production outputs are 1920 x 1080, 24 fps H.264 MP4 files:
 
 Examples
 --------
-Render all production companions into the release animation directory::
+Render all production companions into the ignored local-master directory::
 
     PYTHONPATH=src python3 scripts/render_companion_animations.py
 
@@ -51,7 +52,7 @@ import os
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final, Literal, TypeAlias, cast
 
@@ -74,6 +75,7 @@ for entry in (str(ROOT), str(SRC)):
         sys.path.insert(0, entry)
 
 from scripts.render_all import RawVideoEncoder  # noqa: E402
+from scripts.render_profiles import PROFILES, output_directory, validate_encoded_video  # noqa: E402
 from scripts.release_inventory import (  # noqa: E402
     ANIMATION_FPS,
     ANIMATION_SIZE,
@@ -384,10 +386,17 @@ class StatisticalScene:
     ) -> None:
         self.data = data
         self.size = size
+        self.portrait = size[1] > size[0]
+        self.font_scale = size[0] / 1080 if self.portrait else 1.0
         self.visible_event_limit = max(1, int(visible_event_limit))
         dpi = 100.0
+        # Agg truncates pixel sizes; avoid 8.54 inches becoming 853.999... px.
+        inches = [pixels / dpi for pixels in size]
+        for axis, pixels in enumerate(size):
+            if int(inches[axis] * dpi) != pixels:
+                inches[axis] = np.nextafter(inches[axis], np.inf)
         self.figure = Figure(
-            figsize=(size[0] / dpi, size[1] / dpi),
+            figsize=inches,
             dpi=dpi,
             facecolor=BACKGROUND,
         )
@@ -517,6 +526,13 @@ class StatisticalScene:
             fontsize=8.8,
             ha="center",
         )
+        if self.portrait:
+            self.left.set_position([0.083, 0.510, 0.750, 0.280])
+            self.right.set_position([0.100, 0.318, 0.720, 0.121])
+            connector.set_visible(False)
+            for text in self.figure.texts:
+                text.set_visible(False)
+
         self._phi_curve = np.linspace(0.0, 2.0 * math.pi, 481)
         self._histogram_edges = np.linspace(0.0, 2.0 * math.pi, 37)
 
@@ -565,9 +581,10 @@ class StatisticalScene:
             shown_event_count=shown_event_count,
             expected_label=expected_label,
         )
-        self.title.set_text(title.upper())
-        self.subtitle.set_text(subtitle.upper())
-        self.badge.set_text(badge)
+        if not self.portrait:
+            self.title.set_text(title.upper())
+            self.subtitle.set_text(subtitle.upper())
+            self.badge.set_text(badge)
 
     def _set_strokes(self, phi: FloatArray, indices: NDArray[np.int64]) -> None:
         cosine = np.cos(phi)
@@ -677,7 +694,7 @@ class StatisticalScene:
         axis.set_xticks(np.linspace(0.0, 2.0 * math.pi, 5))
         axis.set_xticklabels(("0", "π/2", "π", "3π/2", "2π"))
         axis.set_yticks(())
-        axis.tick_params(colors=MUTED, length=0, labelsize=8.5, pad=8)
+        axis.tick_params(colors=MUTED, length=0, labelsize=(15*self.font_scale if self.portrait else 8.5), pad=8)
         for spine in axis.spines.values():
             spine.set_color(AXIS)
             spine.set_alpha(0.50)
@@ -739,14 +756,18 @@ class StatisticalScene:
             ):
                 axis.axvline(phase, color=MAGENTA, lw=0.9, alpha=0.28)
 
+        if self.portrait:
+            axis.set_xticks(())
+            return
+
         ensemble_m = self.data.ensemble_analyzing_power * polarization
         heading = f"N = {shown_event_count:,}"
         axis.set_title(
             heading,
             color=WHITE,
-            fontsize=12.0,
+            fontsize=(19*self.font_scale if self.portrait else 12.0),
             loc="left",
-            y=1.090,
+            y=(1.36 if self.portrait else 1.090),
             pad=0,
         )
         if phi.size >= MIN_ESTIMATOR_EVENTS:
@@ -762,21 +783,21 @@ class StatisticalScene:
             statistics = f"M∞ {ensemble_m:.3f}"
         axis.text(
             0.0,
-            1.025,
+            1.17 if self.portrait else 1.025,
             statistics,
             transform=axis.transAxes,
             color=MUTED,
-            fontsize=8.8,
+            fontsize=(14*self.font_scale if self.portrait else 8.8),
             va="bottom",
         )
         axis.text(
-            1.0,
-            1.025,
+            0.0 if self.portrait else 1.0,
+            1.015 if self.portrait else 1.025,
             f"EVENTS  ·  {expected_label.upper()}",
             transform=axis.transAxes,
             color=MUTED,
-            fontsize=7.8,
-            ha="right",
+            fontsize=(13*self.font_scale if self.portrait else 7.8),
+            ha="left" if self.portrait else "right",
             va="bottom",
         )
 
@@ -879,13 +900,10 @@ def _render_output_directory(
     requested: Path | None,
     *,
     smoke: bool,
+    format_name: str = "landscape",
 ) -> Path:
     """Route non-production output away from canonical animation masters."""
-    if requested is not None:
-        return Path(requested)
-    if quality_name == "production" and not smoke:
-        return ROOT / "animations"
-    return ROOT / "frames" / ("smoke" if smoke else "draft")
+    return output_directory(ROOT, quality_name, requested, format_name, smoke=smoke)
 
 
 def _validate_video(
@@ -895,45 +913,8 @@ def _validate_video(
     fps: int,
     expected_frames: int,
 ) -> None:
-    """Check that ffmpeg produced the requested decodable H.264 master."""
-
-    probe = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-select_streams",
-            "v:0",
-            "-show_entries",
-            "stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames",
-            "-of",
-            "json",
-            str(path),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    streams = json.loads(probe.stdout).get("streams", [])
-    if len(streams) != 1:
-        raise RuntimeError(f"expected one video stream in {path}")
-    stream = streams[0]
-    expected_rate = f"{fps}/1"
-    expected = {
-        "codec_name": "h264",
-        "width": size[0],
-        "height": size[1],
-        "pix_fmt": "yuv420p",
-        "r_frame_rate": expected_rate,
-        "nb_frames": str(expected_frames),
-    }
-    mismatch = {
-        key: (stream.get(key), value)
-        for key, value in expected.items()
-        if stream.get(key) != value
-    }
-    if mismatch:
-        raise RuntimeError(f"encoded-video validation failed for {path}: {mismatch}")
+    """Check that ffmpeg produced the requested H.264 master."""
+    validate_encoded_video(path, size=size, fps=fps, expected_frames=expected_frames)
 
 
 def _finish_validated_video(
@@ -1071,6 +1052,7 @@ def render_animation(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--format", choices=tuple(PROFILES), default="landscape")
     parser.add_argument(
         "--only",
         action="append",
@@ -1084,7 +1066,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--output-dir",
         type=Path,
         help=(
-            "Destination directory. Production masters default to animations/; "
+            "Destination directory. Production masters default to animations/<format>/1080p60/; "
             "draft and smoke output defaults under frames/."
         ),
     )
@@ -1099,11 +1081,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     quality = QUALITIES[args.quality]
+    if args.quality == "production" or args.format == "vertical":
+        quality = replace(quality, size=PROFILES[args.format].size if args.quality == "production" else PROFILES[args.format].preview_size,
+                          fps=60 if args.quality == "production" else 30, frame_scale=1.0)
     selected: tuple[AnimationName, ...] = (
         tuple(args.only) if args.only else ANIMATION_NAMES
     )
     output_dir = _render_output_directory(
-        args.quality, args.output_dir, smoke=args.smoke
+        args.quality, args.output_dir, smoke=args.smoke, format_name=args.format
     )
     for name in selected:
         print(
