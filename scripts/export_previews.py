@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive distributable 480p30 MP4/GIF pairs from ignored native 1080p60 masters."""
+"""Derive distributable 480p30 MP4s and small animated WebPs from ignored native 1080p60 masters."""
 
 import argparse
 from pathlib import Path
@@ -11,12 +11,27 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.render_profiles import PROFILES, expected_frames
+from scripts.render_profiles import PROFILES, WEBP_FPS, WEBP_SIZES, expected_frames
 from scripts.release_inventory import ANIMATION_NAMES
 from scripts.video_watermark import WATERMARK_TAG
-from scripts.generate_gif_previews import generate_preview
-from scripts.export_manifest import validate_video, master_manifest
+from scripts.export_manifest import inspect_webp, master_manifest, validate_video
 from scripts.verify_release import _probe_video
+
+
+def export_webp(movie: Path, orientation: str) -> None:
+    """The picture that plays inside a README. A GIF of these grainy scenes is eight times larger."""
+    width, height = WEBP_SIZES[orientation]
+    staged = movie.with_suffix(".part.webp")
+    try:
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(movie), "-an", "-map_metadata", "-1",
+            "-vf", f"fps={WEBP_FPS},scale={width}:{height}:flags=lanczos", "-c:v", "libwebp_anim",
+            "-quality", "60", "-compression_level", "5", "-loop", "0", str(staged),
+        ], check=True)
+        inspect_webp(staged, orientation)
+        os.replace(staged, movie.with_suffix(".webp"))
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def export_preview(name: str, orientation: str) -> None:
@@ -40,8 +55,8 @@ def export_preview(name: str, orientation: str) -> None:
     except BaseException:
         staged.unlink(missing_ok=True)
         raise
-    generate_preview(name, orientation, destination.parent)
-    print(f"Exported {orientation}/480p30/{name}: MP4 + GIF", flush=True)
+    export_webp(destination, orientation)
+    print(f"Exported {orientation}/480p30/{name}: MP4 + WebP", flush=True)
 
 
 def main() -> None:

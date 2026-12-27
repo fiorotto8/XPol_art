@@ -17,6 +17,5 @@ keywords:
   - X-ray polarimetry
   - photoelectric effect
   - scientific visualization
-  - PyVista
-  - VTK
+  - Blender
 license: MIT

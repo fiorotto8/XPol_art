@@ -5,12 +5,10 @@ include CrossSectionDescription.md
 include RELEASING.md
 include render_manifest.json
 recursive-include LICENSES *.md *.txt
-recursive-include animations/landscape/480p30 *.mp4 *.gif
-recursive-include animations/vertical/480p30 *.mp4 *.gif
+recursive-include animations/landscape/480p30 *.mp4 *.webp
+recursive-include animations/vertical/480p30 *.mp4 *.webp
 recursive-include animations *.md
 include docs/rendering.md
-include docs/vertical-animations.md
-recursive-include docs/assets *.jpg
 recursive-include figures *.png
 recursive-include scripts *.py
 recursive-include tests *.py

@@ -21,8 +21,7 @@ keywords = [
   "x-ray-polarimetry",
   "photoelectric-effect",
   "scientific-visualization",
-  "pyvista",
-  "vtk",
+  "blender",
 ]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -40,18 +39,12 @@ dependencies = [
 
 [project.optional-dependencies]
 render = [
-  "scipy>=1.11",
-  "pyvista>=0.48",
   "pillow>=10",
-  "matplotlib>=3.6",
 ]
 test = [
   "pytest>=8",
   "pyyaml>=6",
-  "scipy>=1.11",
-  "pyvista>=0.48",
   "pillow>=10",
-  "matplotlib>=3.6",
 ]
 
 [project.urls]

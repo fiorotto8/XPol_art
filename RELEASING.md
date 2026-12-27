@@ -31,12 +31,11 @@ ffmpeg -hide_banner -version
 ffprobe -hide_banner -version
 ```
 
-Confirm that FFmpeg exposes `libx264` and that the selected VTK off-screen path
-works with a draft render:
+Confirm that FFmpeg exposes `libx264` and that Blender works with a draft render:
 
 ```bash
 ffmpeg -hide_banner -encoders 2>/dev/null | grep libx264
-python scripts/render_all.py --quality draft --only hero
+python scripts/render_all.py --blender /path/to/blender --only 3_one_photon
 ```
 
 ## 3. Validate source and package artifacts
@@ -54,23 +53,22 @@ masters are excluded.
 
 ## 4. Finalize masters and previews
 
-Render changed scenes natively at 60 fps, then export both preview collections:
+Render changed shots natively at 60 fps, then export the previews:
 
 ```bash
-python3 scripts/render_all.py --quality production --no-manifest
-python3 scripts/render_companion_animations.py --quality production
-python3 scripts/render_all.py --format vertical --quality production --no-manifest
-python3 scripts/render_companion_animations.py --format vertical --quality production
-python3 scripts/export_previews.py --format landscape
-python3 scripts/export_previews.py --format vertical
-python3 scripts/render_all.py --manifest-only
-python3 scripts/verify_release.py --decode-videos --masters
+python scripts/render_all.py --quality production --format landscape
+python scripts/render_all.py --quality production --format vertical
+python scripts/render_all.py --stills
+python scripts/export_previews.py --format landscape
+python scripts/export_previews.py --format vertical
+python scripts/export_manifest.py
+python scripts/verify_release.py --decode-videos --masters
 ```
 
-Use repeated `--only` selectors when just a subset changed. The release contains
-11 RGB 3840×2160 PNGs, 24 H.264 `yuv420p` MP4s at 480p30, and 24 same-stem
-480p30 GIFs. Landscape previews are 854×480; portrait previews are 480×854.
-The 1920×1080 and 1080×1920 masters are 60 fps MP4s only, stored locally under
+Set `BLENDER` to the Blender executable, and use repeated `--only` selectors when
+just some shots changed. The release contains 6 RGB 3840×2160 PNGs, 12 H.264
+`yuv420p` MP4s at 480p30 and 12 same-stem animated WebPs at 20 fps. The 1920×1080 and
+1080×1920 masters are 60 fps MP4s only, stored locally under
 `animations/<orientation>/1080p60/` and ignored by Git.
 
 ## 5. Verify artifacts and staging
@@ -82,9 +80,9 @@ python3 scripts/verify_release.py --decode-videos
 This works from a fresh clone and validates the complete distributable set.
 Add `--masters` when checking a workstation with local 1080p60 master manifests.
 The verifier rejects tracked high-resolution animation files. Inspect rendered
-frames and GIF previews, including endpoints and accumulation transitions.
+frames and WebP previews, including the first and last frames.
 
-Stage only the 480p30 MP4s and GIFs as animation media. Keep master files,
+Stage only the 480p30 MP4s and WebPs as animation media. Keep master files,
 temporary encodes and review artifacts outside commits. Review the root
 manifest diff: every changed checksum must correspond to an intended preview.
 Source archives must contain the same distributable set and no 1080p60 files.

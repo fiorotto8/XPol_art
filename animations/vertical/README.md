@@ -1,36 +1,18 @@
-# Vertical animation gallery
+# Vertical gallery
 
-Portrait previews for reels and stories: **480×854 MP4s and GIFs at 30 fps**.
-Only the small **By Davide Fiorina via Local Qwen3.8** watermark appears; there
-are no titles, captions or chart labels. The tracks-to-modulation animation
-uses enlarged scene geometry and a wider histogram.
+The six shots framed for reels and stories: 480×854 MP4s at 30 fps. The only
+text is the small credit at the top right, so there is room for your own
+captions. The subject stays in the upper two thirds, clear of most app controls;
+previews inside the apps have not been tested.
 
-Native 1080×1920, 60 fps MP4 masters are stored locally in `1080p60/` and are
-excluded from Git. No high-resolution GIFs are generated.
+| Shot | Preview | Length | Loops |
+|---|---|---:|---|
+| [A polarized source](480p30/1_polarized_source.mp4) | [WebP](480p30/1_polarized_source.webp) | 14 s | fades |
+| [The emission cloud](480p30/2_emission_cloud.mp4) | [WebP](480p30/2_emission_cloud.webp) | 15 s | fades |
+| [One photon](480p30/3_one_photon.mp4) | [WebP](480p30/3_one_photon.webp) | 12 s | fades |
+| [Many photons](480p30/4_many_photons.mp4) | [WebP](480p30/4_many_photons.webp) | 16 s | fades |
+| [The polarization angle](480p30/5_polarization_angle.mp4) | [WebP](480p30/5_polarization_angle.webp) | 12 s | yes |
+| [The polarization degree](480p30/6_polarization_degree.mp4) | [WebP](480p30/6_polarization_degree.webp) | 14 s | yes |
 
-| Animation | Preview | Duration |
-|---|---|---:|
-| [Polarized energy evolution](480p30/energy_evolution.mp4) | [GIF](480p30/energy_evolution.gif) | 9.00 s |
-| [Unpolarized energy evolution](480p30/energy_evolution_unpolarized.mp4) | [GIF](480p30/energy_evolution_unpolarized.gif) | 9.00 s |
-| [Polarized direction globe](480p30/energy_evolution_direction_globe.mp4) | [GIF](480p30/energy_evolution_direction_globe.gif) | 9.00 s |
-| [Unpolarized direction globe](480p30/energy_evolution_direction_globe_unpolarized.mp4) | [GIF](480p30/energy_evolution_direction_globe_unpolarized.gif) | 9.00 s |
-| [Photoelectric interactions](480p30/photoelectric_interactions.mp4) | [GIF](480p30/photoelectric_interactions.gif) | 6.50 s |
-| [Gas-cell orbit](480p30/gas_cell_orbit.mp4) | [GIF](480p30/gas_cell_orbit.gif) | 5.00 s |
-| [Tracks to modulation](480p30/tracks_to_modulation_animation.mp4) | [GIF](480p30/tracks_to_modulation_animation.gif) | 12.00 s |
-| [Polarization angle](480p30/polarization_angle_animation.mp4) | [GIF](480p30/polarization_angle_animation.gif) | 5.50 s |
-| [Polarization degree](480p30/polarization_degree_animation.mp4) | [GIF](480p30/polarization_degree_animation.gif) | 5.50 s |
-| [Track accumulation](480p30/tracks_accumulation.mp4) | [GIF](480p30/tracks_accumulation.gif) | 22.00 s |
-| [Polarization degree companion](480p30/polarization_degree.mp4) | [GIF](480p30/polarization_degree.gif) | 12.80 s |
-| [Polarization angle companion](480p30/polarization_angle.mp4) | [GIF](480p30/polarization_angle.gif) | 8.00 s |
-
-The tall compositions use newly rendered scene panels and stacked statistical
-plots. They preserve the original samples, event counts, scientific conventions,
-and timelines. Both orientations use separate preview and local-master folders.
-
-[Rendering and validation](../../docs/vertical-animations.md) ·
-[Release manifest](../../render_manifest.json) ·
-[Full landscape gallery](../../README.md)
-
-The layout reserves space for platform controls, with the watermark above the
-lower caption area. Actual Instagram, TikTok, and Facebook upload previews have
-not been tested; placement-dependent UI may require an export adjustment.
+Each shot is rendered with its own portrait camera, not cropped from the
+landscape clip. [The story](../../README.md) explains what each one shows.

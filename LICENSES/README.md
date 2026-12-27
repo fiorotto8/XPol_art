@@ -11,10 +11,18 @@ The [MIT License](../LICENSE) applies to source code, tests, render orchestratio
 continuous-integration and repository configuration, and software-support
 metadata. This includes:
 
-- `src/`, `visualization/`, `scripts/`, and `tests/`;
+- `src/`, `visualization/` (except `stage.py`, see below), `scripts/`, and
+  `tests/`;
 - `.github/`, `.editorconfig`, `.gitattributes`, and `.gitignore`;
 - `pyproject.toml`; and
 - `render_manifest.json`.
+
+## BSD-3-Clause software scope
+
+`visualization/stage.py` is adapted from the film toolkit of the
+[DirectionalDM_animations](https://github.com/fiorotto8/DirectionalDM_animations_less)
+project and keeps its [BSD-3-Clause license](BSD-3-Clause.txt), copyright 2026
+CYGNO animation contributors.
 
 ## CC BY 4.0 documentation and media scope
 

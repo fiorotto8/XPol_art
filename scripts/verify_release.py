@@ -97,15 +97,15 @@ def _tracked_release_artifacts() -> set[str] | None:
     if result.returncode != 0:
         return None
     return {p for p in result.stdout.decode().split("\0")
-            if Path(p).suffix in (".png", ".mp4", ".gif")}
+            if Path(p).suffix in (".png", ".mp4", ".webp")}
 
 
 def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
     from scripts.export_manifest import collect_release
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     with (ROOT / "pyproject.toml").open("rb") as stream:
         version = tomllib.load(stream)["project"]["version"]
-    if manifest.get("manifest_schema_version") != 3 or manifest.get("project_version") != version:
+    if manifest.get("manifest_schema_version") != 4 or manifest.get("project_version") != version:
         raise ValueError("invalid release manifest version")
     records = collect_release(ROOT, decode=decode_videos)
     if records != manifest.get("files"):
@@ -116,7 +116,7 @@ def verify_release(manifest_path: Path, *, decode_videos: bool = False) -> None:
                          f"missing={set(EXPECTED_RELEASE_PATHS)-tracked}, extra={tracked-set(EXPECTED_RELEASE_PATHS)}")
     if manifest.get("artifact_count") != len(records) or manifest.get("artifact_bytes") != sum(r["bytes"] for r in records):
         raise ValueError("release manifest totals mismatch")
-    print("release verified: 11 PNGs, 24 480p30 MP4s, 24 480p30 GIFs; no tracked 1080p masters")
+    print(f"release verified: {len(records)} files; no tracked 1080p masters")
 
 
 def main() -> int:
@@ -131,7 +131,7 @@ def main() -> int:
             from scripts.export_manifest import master_manifest
             for orientation in ("landscape", "vertical"):
                 master_manifest(ROOT, orientation, verify=True, decode=args.decode_videos)
-            print("local masters verified: 24 native 1080p60 MP4s")
+            print("local 1080p60 masters verified")
     except (OSError, ValueError, TypeError, subprocess.SubprocessError) as error:
         print(f"release verification failed: {error}", file=sys.stderr)
         return 1

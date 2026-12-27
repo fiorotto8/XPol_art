@@ -1,139 +1,119 @@
 # Rendering guide
 
-This guide covers iterative rendering, production output, headless VTK setup,
-GIF generation, and release verification. Run every command from the repository
-root after installing the `render` or `test` optional dependencies.
+Run every command from the repository root.
 
-## Native requirements
+## What you need
 
-Rendering needs `ffmpeg` and `ffprobe` on `PATH`, an FFmpeg build with
-`libx264` and the `drawtext` filter, DejaVu Sans fonts, and a working
-PyVista/VTK off-screen backend. The
-Ubuntu and WSL packages used in continuous integration are:
+- Python 3.11 or newer with this package: `python -m pip install --editable ".[render]"`
+- [Blender](https://www.blender.org/) 5.3 with a GPU that EEVEE supports
+- FFmpeg and `ffprobe` on `PATH`, with `libx264` and the `drawtext` filter
 
-```bash
-sudo apt-get update
-sudo apt-get install --yes --no-install-recommends \
-  ffmpeg fonts-dejavu-core libegl1 libgl1-mesa-dri xauth xvfb
-```
+Captions use the Inter font that ships with Blender, so no font has to be
+installed. Give the Blender executable with `--blender` or in the `BLENDER`
+variable.
 
-Confirm video encoding support before a production run:
+## Drafts
 
 ```bash
-ffmpeg -hide_banner -encoders 2>/dev/null | grep libx264
-ffprobe -hide_banner -version
+python scripts/render_all.py --only 3_one_photon                      # landscape
+python scripts/render_all.py --only 3_one_photon --format vertical
 ```
 
-The cinematic renderer sets `PYVISTA_OFF_SCREEN=true` and prefers EGL. To use
-an available X server or Xvfb instead, opt in explicitly:
+Drafts are half size at 30 fps and go to the ignored folder `frames/draft/`. They
+never replace finished files.
+
+To look at single moments, call the shots file directly. This draws seconds 2.9
+and 6.6 of shot 3 at 960×540, with 24 samples:
 
 ```bash
-xvfb-run --auto-servernum env XPOL_ART_USE_DISPLAY=1 \
-  python scripts/render_all.py --quality draft --only hero
+python -m visualization.events frames/events.npz                      # once: simulate the events
+"$BLENDER" -b --factory-startup -P visualization/shots.py -- \
+  3_one_photon frames/events.npz frames/look 960 540 30 24 0 1  2.9 6.6
 ```
 
-## Iterative renders
-
-`draft` output never replaces canonical media. Without `--output-dir`, both
-renderers write under `frames/draft/`, which is intentionally ignored:
+## Production
 
 ```bash
-python scripts/render_all.py --quality draft \
-  --only gas_cell_polarimeter \
-  --only tracks_to_modulation
-
-python scripts/render_companion_animations.py --quality draft \
-  --only tracks_accumulation
+python scripts/render_all.py --quality production --format landscape  # 1080p60 masters
+python scripts/render_all.py --quality production --format vertical
+python scripts/render_all.py --stills                                 # 4K figures
+python scripts/export_previews.py --format landscape                  # tracked MP4s and WebPs
+python scripts/export_previews.py --format vertical
+python scripts/export_manifest.py                                     # render_manifest.json
+python scripts/verify_release.py --decode-videos --masters
 ```
 
-Choose an explicit destination when useful:
+The two master runs draw 9,960 frames, about an hour on an NVIDIA GB10. Use
+`--workers` to set how many Blender processes run at a time, `--only` to rebuild
+some of the shots, and `--resume` to continue an interrupted run when no code has
+changed.
 
-```bash
-python scripts/render_all.py --quality draft --only hero \
-  --output-dir /tmp/xpol-art-preview
-
-python scripts/render_companion_animations.py --quality draft --smoke \
-  --only polarization_degree \
-  --output-dir /tmp/xpol-companion-smoke
-```
-
-Companion smoke renders contain four frames and add an `_smoke` suffix.
-Interrupted animation encodes use sibling `.part.mp4` files and never replace
-a completed output.
-
-## Production and preview exports
-
-Both orientations have separate output tiers:
-
-| Tier | Landscape | Vertical | Distribution |
+| Tier | Landscape | Vertical | Where |
 |---|---|---|---|
-| 480p30 MP4 + GIF | 854×480 | 480×854 | Git and source distribution |
-| 1080p60 MP4 only | 1920×1080 | 1080×1920 | Local, ignored by Git |
+| 480p30 MP4 | 854×480 | 480×854 | Git and source distribution |
+| 20 fps WebP | 640×360 | 360×640 | Git and source distribution |
+| 1080p60 MP4 | 1920×1080 | 1080×1920 | local, ignored by Git |
 
-The production renderers evaluate the scenes at 60 fps. `export_previews.py`
-derives 30 fps MP4s by frame selection and downscaling, then creates same-stem
-GIFs. GIF stores delays in hundredths of a second, so 30/40 ms frame delays
-provide an average of 30 fps. No interpolated optical-flow frames are used.
+Every file is written under a temporary name, checked, and then renamed. The
+verifier checks sizes, rates, frame counts, credit metadata, checksums and the
+list of files, and `--decode-videos` decodes every MP4. A fresh clone can run it
+without masters. Masters of the first set may stay in the same `1080p60/` folders;
+the names do not collide.
 
-```bash
-python3 scripts/render_all.py --quality production --no-manifest
-python3 scripts/render_companion_animations.py --quality production
-python3 scripts/render_all.py --format vertical --quality production --no-manifest
-python3 scripts/render_companion_animations.py --format vertical --quality production
-python3 scripts/export_previews.py --format landscape
-python3 scripts/export_previews.py --format vertical
-python3 scripts/render_all.py --manifest-only
-python3 scripts/verify_release.py --decode-videos --masters
-```
+## How it works
 
-The first command also regenerates the eleven stills. To render only specific
-animations, repeat `--only <stem>`; both renderers and the export tool accept
-this selector. The separate GIF tool can regenerate GIFs from existing 480p30
-MP4s, without requiring local high-resolution masters:
+| File | Role |
+|---|---|
+| `visualization/story.py` | length, captions and on-screen numbers of each shot |
+| `visualization/events.py` | the simulation; writes everything the shots draw to one file |
+| `visualization/shots.py` | the six shots, as plain functions of time |
+| `visualization/stage.py` | small Blender toolkit: scene, materials, points, lines |
 
-```bash
-python3 scripts/generate_gif_previews.py --format landscape
-python3 scripts/generate_gif_previews.py --format vertical
-```
+Because a frame depends only on its time, any frame can be drawn alone and
+several Blender processes can share one clip.
 
-Paths are `animations/<orientation>/480p30/` and
-`animations/<orientation>/1080p60/`. Native masters have a local manifest in
-their ignored directory; `render_manifest.json` covers only the 11 stills and
-48 distributable animation files. Fresh clones can run the default release
-verifier without downloading or rendering masters. `--masters` additionally
-checks local high-resolution files.
+## The simulation
 
-The verifier checks fixed dimensions, frame counts, rates, codecs, duration,
-watermark metadata, checksums and inventory; `--decode-videos` decodes every
-MP4 fully. Pillow fully decodes GIFs and checks their looping and timing.
-Tracked high-resolution animation files are rejected. Source packaging excludes
-the local master directories even when they exist in the checkout.
+1. **Emission.** Directions come from the validated Sauter sampler in
+   `src/xpol_art/`, for 6 keV photons and the oxygen K shell. Rendering code must
+   not derive the cross section again. In dimethyl ether (DME) carbon absorbs a
+   share of the photons too; its K-shell electrons follow almost the same
+   distribution and are not simulated separately.
+2. **Transport.** Joy's single-scattering Monte Carlo: screened Rutherford elastic
+   scattering and Joy–Luo energy loss in DME at 800 mbar. One electron is freed
+   for every 28 eV deposited, plus a 0.5 keV Auger electron.
+3. **Readout.** The charge drifts down a 10 mm gap with 68 µm/√cm transverse
+   diffusion, is multiplied with exponential fluctuations, and is collected by
+   hexagonal pixels with a 50 µm pitch.
+4. **Reconstruction.** A two-pass moments analysis finds the axis of the track,
+   then its faint end, then the direction near that end.
 
-All video renders receive `By Davide Fiorina via Local Qwen3.8` through the
-shared encoder. At 1080p, landscape credits are 24 px in the top-right corner;
-portrait credits are 16 px at 74% of frame height. Previews inherit the scaled
-credit. Portrait scenes contain no titles, captions, equations or chart labels.
+Pressure, gap, pitch, diffusion and energy per electron are taken from Tables 1
+and 2 of the [IXPE detector paper](https://arxiv.org/abs/2107.05496).
+`python -m visualization.events` checks energy conservation, the brighter end of
+the tracks and the recovered polarization angle.
 
-Completed outputs are validated before atomic promotion. GIF palettes live in
-temporary directories. Checksums identify the shipped artifacts; GPU, fonts,
-VTK, Pillow and FFmpeg versions can produce small differences on rerender.
+## Reading the pictures
 
-## Scientific rendering boundaries
+- **Emission cloud:** the surface follows `r³ ∝ W`, the normalized density, and the
+  sampled electrons fill it evenly. Dense therefore means likely, at every energy.
+  The same random numbers are used at all energies, so each dot keeps its identity.
+- **Pixels:** brightness is proportional to the collected charge.
+- **Ring:** height is the number of photons per 5° bin. A line has no arrow, so in
+  shot 4 each angle is placed on one of its two sides at random, and in shots 5
+  and 6 half on each. There, each angle is also shared between its two nearest bins
+  so the bars move smoothly. The pale curve is the expected pattern for the
+  simulated detector.
+- **Shots 5 and 6** reuse the reconstructed angles of shot 4, turned with the
+  polarization; the detector is taken to respond equally in all directions.
+- **Polarization degree:** at a degree of 40%, 40% of the photons swing along the
+  common direction and 60% each have their own random one.
+- **Energy sweep:** it shows the shape of the emission, not how often it happens.
 
-All scenes consume the validated public APIs in `src/xpol_art/`; rendering
-code must not rederive the cross section. The four energy views show normalized
-angular shape, not an energy-dependent absolute rate. Probability-volume scenes
-use `r³ ∝ W`, while direction globes hold radius fixed and encode their
-frame-normalized density through color and brightness.
+## Production provenance of the first set
 
-True Sauter directions, stylized tracks, and reconstructed detector azimuths
-are distinct. Where the cinematic track view uses a declared `mu100`, Gaussian
-angular resolution attenuates the true second harmonic; its flat pedestal is a
-response decomposition, not an intrinsically unpolarized photon population.
-See [the physics source of truth](../CrossSectionDescription.md) for the full
-equations and validity limits.
-
-## Production provenance
+This section describes the first visual set, now on the
+[`old-animation` branch](https://github.com/fiorotto8/XPol_art/tree/old-animation).
 
 The 1.0.0 visual set used OpenAI GPT-5.6-sol for prompt development and
 documentation, and Claude Code 2.1.245 routed through LiteLLM/Ollama to the

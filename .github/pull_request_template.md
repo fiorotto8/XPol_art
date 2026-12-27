@@ -25,7 +25,7 @@ Write `Not applicable` where appropriate.
 - [ ] `python -m pytest`
 - [ ] Affected scenes rendered at draft quality
 - [ ] Production masters regenerated where required
-- [ ] `python scripts/render_all.py --manifest-only` run after final media changes
+- [ ] `python scripts/export_manifest.py` run after final media changes
 - [ ] `python scripts/verify_release.py --decode-videos` passed when publication artifacts changed
 
 Commands, platform, and notable results:

@@ -2,18 +2,16 @@
 
 | Folder | Contents | Git |
 |---|---|---|
-| `landscape/480p30/` | 12 MP4s + 12 GIFs, 854×480 at 30 fps | Tracked |
-| `vertical/480p30/` | 12 MP4s + 12 GIFs, 480×854 at 30 fps | Tracked |
-| `landscape/1080p60/` | 12 native 1920×1080 MP4 masters | Ignored, local only |
-| `vertical/1080p60/` | 12 native 1080×1920 MP4 masters | Ignored, local only |
+| `landscape/480p30/` | 6 captioned MP4s (854×480, 30 fps) + 6 WebPs (640×360, 20 fps) | Tracked |
+| `vertical/480p30/` | 6 MP4s without captions (480×854, 30 fps) + 6 WebPs (360×640, 20 fps) | Tracked |
+| `landscape/1080p60/`, `vertical/1080p60/` | native 60 fps MP4 masters | Ignored, local only |
 
-All animations carry **By Davide Fiorina via Local Qwen3.8**. Portrait videos
-contain no other text. GIF timing averages 30 fps using 30/40 ms frame delays.
-No 1080p GIFs are produced.
+Use the MP4s wherever you can; the animated WebPs are for pages that cannot embed video.
+Every clip carries a small credit in the top right corner: **Davide Fiorina ·
+CC BY 4.0 · github.com/fiorotto8/XPol_art**. The root
+[release manifest](../render_manifest.json) lists checksums for all tracked
+files.
 
-The root [release manifest](../render_manifest.json) covers the 48 preview files
-and 11 still figures. Local masters have separate manifests inside their
-ignored folders. Only previews are included in source distributions.
-
-[Landscape gallery](../README.md) · [Vertical gallery](vertical/README.md) ·
-[Rendering commands](../docs/rendering.md)
+[The story](../README.md) · [Vertical gallery](vertical/README.md) ·
+[Rendering guide](../docs/rendering.md) ·
+[First set of animations](https://github.com/fiorotto8/XPol_art/tree/old-animation/animations)

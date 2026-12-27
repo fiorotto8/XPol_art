@@ -28,10 +28,8 @@ python -m pip install --editable ".[test]"
 python -m pytest
 ```
 
-Rendering also requires `ffmpeg` and `ffprobe` on `PATH`, an FFmpeg build with
-`libx264`, suitable fonts, and a working VTK off-screen backend. See the
-[rendering guide](docs/rendering.md) for Ubuntu, WSL, EGL, Xvfb, and output
-routing.
+Rendering also requires Blender 5.3 and `ffmpeg` and `ffprobe` on `PATH`, with
+`libx264`. See the [rendering guide](docs/rendering.md).
 
 ## Change contracts
 
@@ -58,8 +56,10 @@ routing.
   deterministic seeds and a testable relationship to the underlying sampler.
 - Use draft renders for iteration and include before/after stills or short
   frame extracts in the pull request when the visual result changes.
-- Retain minimal scientific annotation, controlled color, depth, transparency,
-  and lighting rather than default plotting aesthetics.
+- Keep one meaning per colour: pink for the electric field, gold for electrons,
+  cyan for measured angles.
+- Keep every moving quantity a plain function of time, so any frame can be drawn
+  alone. Captions and on-screen numbers live in `visualization/story.py`.
 
 ### Documentation
 
@@ -82,24 +82,25 @@ Every change should run the automated tests:
 python -m pytest
 ```
 
-For renderer changes, smoke-test the affected scene at draft quality:
+For renderer changes, draw the affected shot at draft quality:
 
 ```bash
-python scripts/render_all.py --quality draft --only NAME
-python scripts/render_companion_animations.py --quality draft --only NAME
+python scripts/render_all.py --only NAME
 ```
 
-These commands write under ignored `frames/draft/` paths by default and do not
-replace canonical release artifacts. Use `--output-dir` for another temporary
-destination.
+Drafts go to the ignored `frames/draft/` folder and never replace release
+artifacts.
 
 If committed publication artifacts change, render the intended production
 outputs, regenerate the manifest, and perform full verification:
 
 ```bash
 python scripts/render_all.py --quality production --only NAME
-python scripts/render_companion_animations.py --quality production --only NAME
-python scripts/render_all.py --manifest-only
+python scripts/render_all.py --quality production --format vertical --only NAME
+python scripts/render_all.py --stills --only NAME
+python scripts/export_previews.py --format landscape --only NAME
+python scripts/export_previews.py --format vertical --only NAME
+python scripts/export_manifest.py
 python scripts/verify_release.py --decode-videos
 ```
 

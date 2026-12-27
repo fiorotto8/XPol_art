@@ -9,13 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  test-build-and-smoke-render:
+  test-and-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      MPLBACKEND: Agg
-      PYVISTA_OFF_SCREEN: "true"
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -27,16 +23,12 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - name: Install native rendering tools
+      - name: Install FFmpeg and a font
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             ffmpeg \
-            fonts-dejavu-core \
-            libegl1 \
-            libgl1-mesa-dri \
-            xauth \
-            xvfb
+            fonts-dejavu-core
 
       - name: Check FFmpeg toolchain
         run: |
@@ -52,18 +44,8 @@ jobs:
       - name: Run test suite
         run: python -m pytest
 
-      - name: Smoke-test companion animation renderer
-        run: |
-          python scripts/render_companion_animations.py \
-            --quality draft \
-            --smoke \
-            --only tracks_accumulation \
-            --only polarization_degree \
-            --only polarization_angle \
-            --output-dir /tmp/xpol-companion-ci
-          for movie in /tmp/xpol-companion-ci/*.mp4; do
-            ffmpeg -v error -i "$movie" -map 0:v:0 -f null -
-          done
+      - name: Simulate the events drawn by the shots
+        run: python -m visualization.events /tmp/events.npz
 
       - name: Reject private working material
         shell: bash
@@ -109,33 +91,3 @@ jobs:
 
       - name: Verify publication assets
         run: python scripts/verify_release.py --decode-videos
-
-      - name: Smoke-test headless VTK rendering
-        run: |
-          xvfb-run --auto-servernum env XPOL_ART_USE_DISPLAY=1 python - <<'PY'
-          from pathlib import Path
-
-          import numpy as np
-          from PIL import Image
-
-          from visualization.art_style import write_png
-          from visualization.scenes import cross_section_frame
-
-          size = (640, 360)
-          frame = cross_section_frame(
-              10.0,
-              size=size,
-              sample_direction_count=0,
-              show_angular_cues=False,
-              show_readout_shadow=True,
-          )
-          assert frame.shape == (size[1], size[0], 3)
-          assert frame.dtype == np.uint8
-
-          output = Path("/tmp/xpol-art-smoke.png")
-          write_png(output, frame)
-          with Image.open(output) as image:
-              assert image.size == size
-              image.verify()
-          print(output)
-          PY

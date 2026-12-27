@@ -48,7 +48,7 @@ desktop.ini
 *.log
 *.tmp
 /animations/**/*.part.mp4
-/animations/**/*.part.gif
+/animations/**/*.part.webp
 /animations/**/*.palette.png
 /figures/_smoke_*.png
 /frames/
@@ -62,16 +62,16 @@ prompts/
 private-prompts/
 *.prompt.md
 
-# Only 480p30 MP4/GIF previews are distributed; native masters stay local.
+# Only 480p30 MP4/WebP previews are distributed; native masters stay local.
 /animations/*/1080p60/
 
 # Preview-only media allowlist, including future renders.
 /animations/**/*.mp4
-/animations/**/*.gif
+/animations/**/*.webp
 !/animations/landscape/480p30/*.mp4
-!/animations/landscape/480p30/*.gif
+!/animations/landscape/480p30/*.webp
 !/animations/vertical/480p30/*.mp4
-!/animations/vertical/480p30/*.gif
+!/animations/vertical/480p30/*.webp
 /animations/**/*.part.mp4
-/animations/**/*.part.gif
+/animations/**/*.part.webp
 /animations/**/*.part.json

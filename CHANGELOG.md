@@ -6,7 +6,30 @@ release versions follow semantic versioning where applicable.
 
 ## [Unreleased]
 
+### Added
+
+- Six animations that tell one story: a polarized source, the emission cloud,
+  one photon, many photons, the polarization angle and the polarization degree.
+  They are drawn with Blender in landscape (with captions) and vertical (without),
+  each with a 4K figure.
+- An electron-by-electron simulation of a gas pixel detector, from the
+  photoelectron to the reconstructed angle, with a self-check. It replaces the
+  stylized tracks and the assumed detector response.
+- A plain-language explanation of every step in the README.
+
 ### Changed
+
+- The first visual set (12 animations, 11 figures, PyVista renderer) moved to the
+  `old-animation` branch.
+- One meaning per colour in every shot: pink for the electric field, gold for
+  electrons, cyan for measured angles.
+- The angle and degree clips loop without a jump; the other clips fade in and out.
+- The moving previews are animated WebPs, 640×360 at 20 fps, instead of GIFs. The
+  MP4s stay at 480p30.
+- Every clip and figure carries a small credit with the author, the licence and
+  the address of this repository.
+
+### Changed in the first set
 
 - Redesigned the three statistical companion animations in the cinematic
   palette at 1920×1080 and 24 fps with deterministic, smoothly eased motion.
