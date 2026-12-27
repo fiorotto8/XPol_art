@@ -1,21 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software or its visual artifacts, please cite the exact release using these metadata."
-title: "xpol-art: A physics-validated visual workflow for photoelectric X-ray polarimetry"
+message: "If you use these animations, figures or code, please cite them."
+title: "X-ray polarimetry in six shots"
 type: software
-version: "1.0.0"
-date-released: "2026-08-25"
 authors:
   - given-names: Davide
     family-names: Fiorina
     orcid: "https://orcid.org/0000-0002-7104-257X"
     website: "https://fiorotto8.github.io/"
-abstract: >-
-  A reproducible scientific-art workflow connecting the normalized Sauter
-  K-shell photoelectron angular distribution to gas-detector tracks,
-  reconstructed azimuthal modulation, and X-ray polarization observables.
-keywords:
-  - X-ray polarimetry
-  - photoelectric effect
-  - scientific visualization
-  - Blender
+repository-code: "https://github.com/fiorotto8/XPol_art"
+date-released: "2026-12-27"
 license: MIT

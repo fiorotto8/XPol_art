@@ -1,7 +1,7 @@
 """The six shots, drawn by Blender from the simulated events of visualization/events.py.
 
 One meaning per colour: pink is the electric field of the X-rays (polarization), gold is electrons,
-cyan is what the detector measures. scripts/render_all.py runs this file:
+cyan is what the detector measures. render.py runs this file:
 
     blender -b --factory-startup -P visualization/shots.py -- SHOT EVENTS.npz FOLDER WIDTH HEIGHT FPS SAMPLES PART PARTS [SECOND ...]
 """

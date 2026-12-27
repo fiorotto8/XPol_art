@@ -1,6 +1,6 @@
 """Simulated events drawn by the shots: a 6 keV photon in a gas pixel detector, electron by electron.
 
-Emission direction: the validated Sauter sampler of xpol_art (oxygen K shell).
+Emission direction: the Sauter distribution of physics.py (oxygen K shell).
 Electron transport: Joy's single-scattering Monte Carlo (screened Rutherford elastic scattering,
 Joy-Luo energy loss) in dimethyl ether (DME).
 Gas and readout values: Tables 1 and 2 of the IXPE detector paper, arXiv:2107.05496.
@@ -11,14 +11,11 @@ Lengths are millimetres in the visible laboratory frame, with the photon along -
 """
 import math
 import sys
-from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from xpol_art import (OXYGEN_K_BINDING_KEV, photoelectron_kinetic_energy, rotate_local_to_lab,  # noqa: E402
-                      sample_sauter_k, sauter_density)
-from visualization.story import EVPA_DEG  # noqa: E402
+from visualization.physics import photoelectron_kinetic_energy, sample_sauter, sauter_density
+from visualization.story import EVPA_DEG
 
 PHOTON_KEV, EVPA = 6.0, math.radians(EVPA_DEG)
 W_KEV = 0.028                                            # mean energy per freed electron
@@ -121,19 +118,19 @@ def reconstruct(xy, q):
 
 
 def to_lab(local):
-    return rotate_local_to_lab(local, np.array((0, 0, -1.0)), np.array((1.0, 0, 0)))
+    """Photon frame to laboratory: the photon comes down along -z and x stays x."""
+    return local * (1.0, -1.0, -1.0)
 
 
 def emission(n, seed, photon_kev=PHOTON_KEV, evpa=EVPA):
     """Photon-frame photoelectron directions of n fully polarized photons."""
-    return sample_sauter_k(photoelectron_kinetic_energy(photon_kev, OXYGEN_K_BINDING_KEV),
-                           polarization=1.0, evpa_rad=evpa, size=n, rng=np.random.default_rng(seed))
+    return sample_sauter(photoelectron_kinetic_energy(photon_kev), evpa, n, np.random.default_rng(seed))
 
 
 def tracks(directions, rng):
     """Photoelectron and Auger-electron charge of every photon."""
     n = len(directions)
-    photo, owner = transport(directions, photoelectron_kinetic_energy(PHOTON_KEV, OXYGEN_K_BINDING_KEV), rng)
+    photo, owner = transport(directions, photoelectron_kinetic_energy(PHOTON_KEV), rng)
     v = rng.normal(size=(n, 3))
     auger, who = transport(v / np.linalg.norm(v, axis=1, keepdims=True), AUGER_KEV, rng)
     return (np.split(photo, np.searchsorted(owner, np.arange(1, n))),
@@ -194,11 +191,11 @@ def legible_event(height=1.0):
 def probability_cloud(n, photon_kev, evpa, seed=1):
     """n electrons filling the volume r^3 = W / W_max(6 keV) uniformly, so dense means likely at every energy."""
     local = emission(n, seed, photon_kev, evpa)
-    kinetic = photoelectron_kinetic_energy(photon_kev, OXYGEN_K_BINDING_KEV)
-    w = sauter_density(local[:, 2].clip(-1, 1), np.arctan2(local[:, 1], local[:, 0]), kinetic, 1.0, evpa)
-    slow = photoelectron_kinetic_energy(PHOTON_KEV, OXYGEN_K_BINDING_KEV)
+    kinetic = photoelectron_kinetic_energy(photon_kev)
+    w = sauter_density(local[:, 2].clip(-1, 1), np.arctan2(local[:, 1], local[:, 0]), kinetic, evpa)
+    slow = photoelectron_kinetic_energy(PHOTON_KEV)
     mu = np.linspace(-1, 1, 4001)
-    peak = sauter_density(mu, np.zeros_like(mu), slow, 1.0, 0.0).max()
+    peak = sauter_density(mu, 0.0, slow).max()
     radius = np.cbrt(w / peak * np.random.default_rng(seed + 1).random(n))
     return to_lab(local), radius
 
