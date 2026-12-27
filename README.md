@@ -5,11 +5,44 @@ direction. For X-rays, that direction reveals magnetic fields and extreme matter
 that ordinary images cannot show. Six short animations explain how a gas detector
 measures it, one electron at a time.
 
-| | |
-|---|---|
-| [![Electrons spiral around a neutron star's magnetic field and send out X-rays](animations/landscape/480p30/1_polarized_source.webp)](animations/landscape/480p30/1_polarized_source.mp4)<br>**1. A polarized source.** Electrons spiral in a magnetic field and shine in X-rays. Their electric field swings across the magnetic field. | [![Thousands of electrons leave an atom along the swing of the electric field](animations/landscape/480p30/2_emission_cloud.webp)](animations/landscape/480p30/2_emission_cloud.mp4)<br>**2. The emission cloud.** An atom absorbs an X-ray and throws out an electron, most likely along that swing. |
-| [![One X-ray becomes a track of electrons, a set of lit pixels and one line](animations/landscape/480p30/3_one_photon.webp)](animations/landscape/480p30/3_one_photon.mp4)<br>**3. One photon.** The electron frees about 200 others, and they light up the pixels. The faint end of the track is where it began. | [![Tracks on the detector turn into a ring of angles with two peaks](animations/landscape/480p30/4_many_photons.webp)](animations/landscape/480p30/4_many_photons.mp4)<br>**4. Many photons.** Stack 2,400 angles around a ring, and two peaks appear along the polarization. |
-| [![The two peaks turn together with the polarization](animations/landscape/480p30/5_polarization_angle.webp)](animations/landscape/480p30/5_polarization_angle.mp4)<br>**5. The polarization angle.** The position of the peaks gives the direction. | [![The peaks fade as the X-rays lose their common direction](animations/landscape/480p30/6_polarization_degree.webp)](animations/landscape/480p30/6_polarization_degree.mp4)<br>**6. The polarization degree.** The height of the peaks shows how many X-rays share that direction. |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+[![Electrons spiral around a neutron star's magnetic field and send out X-rays](animations/landscape/480p30/1_polarized_source.webp)](animations/landscape/480p30/1_polarized_source.mp4)<br>**1. A polarized source.** Electrons spiral in a magnetic field and shine in X-rays. Their electric field swings across the magnetic field.
+
+</td>
+<td width="50%" valign="top">
+
+[![Thousands of electrons leave an atom along the swing of the electric field](animations/landscape/480p30/2_emission_cloud.webp)](animations/landscape/480p30/2_emission_cloud.mp4)<br>**2. The emission cloud.** An atom absorbs an X-ray and throws out an electron, most likely along that swing.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+[![One X-ray becomes a track of electrons, a set of lit pixels and one line](animations/landscape/480p30/3_one_photon.webp)](animations/landscape/480p30/3_one_photon.mp4)<br>**3. One photon.** The electron frees about 200 others, and they light up the pixels. The faint end of the track is where it began.
+
+</td>
+<td width="50%" valign="top">
+
+[![Tracks on the detector turn into a ring of angles with two peaks](animations/landscape/480p30/4_many_photons.webp)](animations/landscape/480p30/4_many_photons.mp4)<br>**4. Many photons.** Stack 2,400 angles around a ring, and two peaks appear along the polarization.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+[![The two peaks turn together with the polarization](animations/landscape/480p30/5_polarization_angle.webp)](animations/landscape/480p30/5_polarization_angle.mp4)<br>**5. The polarization angle.** The position of the peaks gives the direction.
+
+</td>
+<td width="50%" valign="top">
+
+[![The peaks fade as the X-rays lose their common direction](animations/landscape/480p30/6_polarization_degree.webp)](animations/landscape/480p30/6_polarization_degree.mp4)<br>**6. The polarization degree.** The height of the peaks shows how many X-rays share that direction.
+
+</td>
+</tr>
+</table>
 
 Pink is the electric field of the X-rays, gold is electrons, and cyan is what the
 detector measures.
@@ -39,8 +72,10 @@ You need Python 3.11, FFmpeg and [Blender](https://www.blender.org/) 5.3.
 ```bash
 pip install numpy pytest
 python -m pytest
-python render.py --blender /path/to/blender    # quick drafts; --help lists the full-quality options
+python render.py --blender /path/to/blender
 ```
+
+This draws quick drafts. `python render.py --help` lists the full-quality options.
 
 ## Reuse
 
