@@ -113,8 +113,6 @@
       "bytes": 3487692,
       "sha256": "3b3fadc84db8334879d1df56095f4c6bd47ff74a75c588ce6b0a373dde29674b",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -135,8 +133,6 @@
       "bytes": 4100771,
       "sha256": "c24c618e8ef8ee9c53b71c611c5ef3895c755a1fcb7118796a507788d94263df",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -157,8 +153,6 @@
       "bytes": 1745040,
       "sha256": "70446d263eb55d8f9856b5e85e39f930a47171a51c3a0940189a8d3650b176f2",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -179,8 +173,6 @@
       "bytes": 4115761,
       "sha256": "dd76da9c49ea9ca3306b3b395e69d2ccaa02070ec62caabf8ee231404aaa24ba",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -201,8 +193,6 @@
       "bytes": 4482767,
       "sha256": "a10c0b4b480513e513feee9e429c03ea57729bbba24a1630a758c0d5a3c6d532",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -223,8 +213,6 @@
       "bytes": 4957213,
       "sha256": "6ef4d4174d10e99a79df408869e0408f204ba0c2294a9741c5b23f45e8e6ebb5",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -245,8 +233,6 @@
       "bytes": 2559148,
       "sha256": "9ad711b2f06ea0ecc9b5825a283527614f88ff4820ab156284db6d9135972b28",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -267,8 +253,6 @@
       "bytes": 2663871,
       "sha256": "c372a2ff46d0202532efda8c019bda7181080ffe7ad831424bbbec460999db2c",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -289,8 +273,6 @@
       "bytes": 1747209,
       "sha256": "cbf30c188a1fcf28e514e98188756cb8f249373b8acc93d34d93761e5fcad73a",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -311,8 +293,6 @@
       "bytes": 3081580,
       "sha256": "f5368b134780b5188e4ae300cf647e6d1d9d5a4abe728b20fae70ce8d49568bb",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -333,8 +313,6 @@
       "bytes": 2653162,
       "sha256": "e4453e1501a72c5947eba6d443463c0a2d0e56d07139ea49466c9676fb6f5d27",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -355,8 +333,6 @@
       "bytes": 2894857,
       "sha256": "8e175644f422a9f80730aec471aa8d8466d8820f4082cfff04b4fcd6fb3bb061",
       "media": {
-        "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",

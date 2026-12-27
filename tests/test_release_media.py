@@ -77,3 +77,10 @@ def test_figures_are_signed(tmp_path: Path) -> None:
     with Image.open(tmp_path / "figures" / "signed.png") as image:
         assert image.mode == "RGB" and image.size == render_all.STILL_SIZE
         assert image.crop((1920, 0, 3840, 270)).convert("L").getextrema()[1] > 120
+
+
+def test_video_record_does_not_depend_on_the_ffmpeg_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    report = '{"programs": [], "stream_groups": [], "streams": [{"width": 854}], "format": {"duration": "14.0"}}'
+    monkeypatch.setattr(verify_release.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=report))
+    assert verify_release._probe_video(Path("x.mp4")) == {
+        "streams": [{"width": 854}], "format": {"duration": "14.0"}}

@@ -63,7 +63,9 @@ def _probe_video(path: Path) -> dict[str, Any]:
         capture_output=True,
         text=True,
     )
-    return json.loads(result.stdout)
+    media = json.loads(result.stdout)
+    # newer FFmpeg versions report extra empty sections
+    return {key: media[key] for key in ("streams", "format")}
 
 
 def _decode_video(path: Path) -> None:
